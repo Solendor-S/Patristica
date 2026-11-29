@@ -801,6 +801,16 @@ const CREDITS: { title: string; body: string; url?: string }[] = [
     url: 'https://github.com/ETCBC/dss',
   },
   {
+    title: 'Persian',
+    body: 'Persian Old Version (1895), public domain, via eBible.org.\n\nBiblica® Open Persian Contemporary Bible™ Copyright © 1995, 2005, 2018, 2022 by Biblica, Inc. "Biblica" is a trademark registered in the United States Patent and Trademark Office by Biblica, Inc. Used with permission. Licensed under Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0), shown unmodified; the original work is available free of charge at www.biblica.com and open.bible.',
+    url: 'https://creativecommons.org/licenses/by-sa/4.0/',
+  },
+  {
+    title: 'Tajik',
+    body: 'Китоби Муқаддас (Holy Bible in Tajiki, Bachaev), © Institute for Bible Translation, Stockholm, 1992, 1999. Digitised by MissionAssist, corrected by the Bible Society of Tajikistan 2016. Licensed under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 (CC BY-NC-ND 4.0); the text is shown unaltered, with verses renumbered to match the other translations.',
+    url: 'https://ibtrussia.org/Tajik/bible',
+  },
+  {
     title: 'Greek New Testament',
     body: 'SBL Greek New Testament (SBLGNT), Translators Amalgamated GNT (TAGNT), and the Textus Receptus (Scrivener 1894).',
   },

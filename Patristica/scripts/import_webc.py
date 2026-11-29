@@ -20,7 +20,7 @@ The WEBC's Greek Esther and Daniel replace the Hebrew books: its Daniel has 14 c
 with the Prayer of Azariah at 3:24-90, Susanna at 13 and Bel at 14 (see WEBC_DEUTERO in
 src/data/books.ts). Psalm titles and section headings are dropped.
 
-Run from Patristica/: python scripts/import_webc.py webc   (or: web, maccabees)
+Run from Patristica/: python scripts/import_webc.py webc   (or: web, pes, pesopcb, maccabees)
 
 `maccabees` replaces the text of the 3 and 4 Maccabees packs, which were imported in Greek
 and which the KJV Apocrypha doesn't contain. Those two packs are built here, not by
@@ -44,6 +44,13 @@ EDITIONS = {
              "books": 73, "daniel": 14},
     "web":  {"url": "https://eBible.org/Scriptures/engwebp_usfm.zip", "translation": "WEB",
              "books": 66, "daniel": 12},
+    # Persian (issue #2). Was built from the BibleNLP corpus, whose Hebrew-numbered slots silently
+    # dropped every English-numbered verse with no slot (Mal 4, Joel 2:28-3:21, ...). USFM keeps it all.
+    "pes":     {"url": "https://eBible.org/Scriptures/pesOPV_usfm.zip", "translation": "PES",
+                "books": 66, "daniel": 12},
+    # CC BY-SA 4.0, Biblica trademark kept: ship it unmodified (markup removal only).
+    "pesopcb": {"url": "https://eBible.org/Scriptures/pesopcb_usfm.zip", "translation": "OPCB",
+                "books": 66, "daniel": 12},
 }
 
 USFM_TO_BOOK = {
@@ -73,7 +80,7 @@ SKIP_LINE = re.compile(
     r"^\\(id|ide|usfm|rem|h|toca?\d?|mte?\d?|ms\d?|mr|sr|s\d?|r|d|sp|qa|cl|cd|cp|is\d?|ip|imt\d?|ib)(\s|$)"
 )
 CHAPTER = re.compile(r"^\\c\s+(\d+)")
-VERSE   = re.compile(r"\\v\s+(\d+)(?:-(\d+))?\s*")
+VERSE   = re.compile(r"\\v\s+(\d+)(?:\u200f?-\u200f?(\d+))?\s*")  # RTL editions put U+200F by the hyphen
 NOTE    = re.compile(r"\\(f|fe|x)\s.*?\\\1\*", re.S)
 WORD    = re.compile(r"\\\+?w\s+([^|\\]*?)(?:\|[^\\]*?)?\\\+?w\*")
 DIVINE  = re.compile(r"\\\+?nd\s+(.*?)\\\+?nd\*")

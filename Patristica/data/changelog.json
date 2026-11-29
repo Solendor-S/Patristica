@@ -2,6 +2,18 @@
   "version": 1,
   "releases": [
     {
+      "id": "1.1.0-2",
+      "version": "1.1.0",
+      "label": "Update",
+      "date": "2026-11-29",
+      "title": "New Persian and Tajik translations",
+      "changes": [
+        "New translation: the Biblica Open Persian Contemporary Bible (فارسی, 2022), a modern Persian translation that reads right to left. Download it in Library.",
+        "New translation: the Tajik Bible (Китоби Муқаддас, 1992) from the Institute for Bible Translation. Download it in Library.",
+        "Persian Old Version fix: some verses were missing, including Malachi 4 and the end of Joel. If you downloaded it, tap Update in Library to get the full text."
+      ]
+    },
+    {
       "id": "1.1.0-1",
       "version": "1.1.0",
       "label": "Update",

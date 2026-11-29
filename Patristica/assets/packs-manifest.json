@@ -71,7 +71,31 @@
         "PES"
       ],
       "downloadUrl": "https://github.com/Solendor-S/Patristica/releases/download/packs-v1/pes.db",
-      "sizeMB": 7.4,
+      "sizeMB": 7.1,
+      "version": 2
+    },
+    {
+      "slug": "pesopcb",
+      "name": "Open Persian Contemporary Bible (فارسی)",
+      "description": "Biblica® Open Persian Contemporary Bible 2022, CC BY-SA 4.0, read right to left",
+      "type": "translation",
+      "translations": [
+        "OPCB"
+      ],
+      "downloadUrl": "https://github.com/Solendor-S/Patristica/releases/download/packs-v1/pesopcb.db",
+      "sizeMB": 7.6,
+      "version": 1
+    },
+    {
+      "slug": "tgk",
+      "name": "Tajik Bible (тоҷикӣ)",
+      "description": "Китоби Муқаддас 1992 (Bachaev), Institute for Bible Translation, CC BY-NC-ND 4.0",
+      "type": "translation",
+      "translations": [
+        "TGK"
+      ],
+      "downloadUrl": "https://github.com/Solendor-S/Patristica/releases/download/packs-v1/tgk.db",
+      "sizeMB": 8.3,
       "version": 1
     },
     {

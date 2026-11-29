@@ -109,6 +109,8 @@ export const TRANSLATION_PACK_SLUG: Record<string, string> = {
   WEB:   'web',
   WEBC:  'webc',
   PES:   'pes',
+  OPCB:  'pesopcb',
+  TGK:   'tgk',
   BSB:   'bsb',
   E_LXX: 'elxx',
   A_LXX: 'elxx',
