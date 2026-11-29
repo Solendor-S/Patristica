@@ -846,6 +846,10 @@ const CREDITS: { title: string; body: string; url?: string }[] = [
     url: 'https://ibtrussia.org/Tajik/bible',
   },
   {
+    title: 'Chinese, Japanese & Korean',
+    body: 'Chinese Union Version (和合本, 1919), simplified and traditional, public domain, via eBible.org.\n\n口語訳聖書 (Japan Bible Society, 1954/1955), public domain in Japan. Text from the CrossWire JapKougo module, with missing chapters from Wikisource.\n\n개역한글판 (Korean Bible Society, 1961), public domain in Korea, via Wikisource.',
+  },
+  {
     title: 'Greek New Testament',
     body: 'SBL Greek New Testament (SBLGNT), Translators Amalgamated GNT (TAGNT), and the Textus Receptus (Scrivener 1894).',
   },

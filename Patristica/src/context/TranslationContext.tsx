@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useS
 import { useUserDb } from '../db/UserDbProvider'
 import { ESV_PROXY_URL } from '../lib/esv'
 
-export type Translation = 'KJV' | 'ASV' | 'WEB' | 'WEBC' | 'BSB' | 'ESV' | 'NASB95' | 'NASB20' | 'NKJV' | 'SBLGNT' | 'TAGNT' | 'TR' | 'TR+' | 'KJV+' | 'I_KJV+' | 'TAHOT' | 'WLC' | 'WLC+' | 'DSS' | 'LXX' | 'LXX+' | 'E_LXX' | 'A_LXX' | 'PES' | 'OPCB' | 'TGK'
+export type Translation = 'KJV' | 'ASV' | 'WEB' | 'WEBC' | 'BSB' | 'ESV' | 'NASB95' | 'NASB20' | 'NKJV' | 'SBLGNT' | 'TAGNT' | 'TR' | 'TR+' | 'KJV+' | 'I_KJV+' | 'TAHOT' | 'WLC' | 'WLC+' | 'DSS' | 'LXX' | 'LXX+' | 'E_LXX' | 'A_LXX' | 'PES' | 'OPCB' | 'TGK' | 'CUVS' | 'CUVT' | 'KOUGO' | 'KRV'
 
 // `apiOnly` marks a translation with no local text at all — fetched live from a
 // third-party API, so it works only in the main reader. Parallel, split, and
@@ -16,6 +16,10 @@ export const TRANSLATIONS: { key: Translation; label: string; full: string; gree
   { key: 'PES',    label: 'فارسی',  full: 'Persian Old Version (فارسی, 1895)' },
   { key: 'OPCB',   label: 'OPCB',   full: 'Biblica® Open Persian Contemporary Bible (فارسی, 2022)' },
   { key: 'TGK',    label: 'тоҷикӣ', full: 'Tajik Bible (Китоби Муқаддас, 1992)' },
+  { key: 'KOUGO',  label: '口語訳', full: 'Japanese Colloquial Bible (口語訳, 1955)' },
+  { key: 'CUVS',   label: '和合本', full: 'Chinese Union Version, Simplified (和合本, 1919)' },
+  { key: 'CUVT',   label: '和合本繁', full: 'Chinese Union Version, Traditional (和合本, 1919)' },
+  { key: 'KRV',    label: '개역한글', full: 'Korean Revised Version (개역한글, 1961)' },
   { key: 'WEBC',   label: 'WEBC',   full: 'World English Bible Catholic (73 books)' },
   { key: 'BSB',    label: 'BSB',    full: 'Berean Standard Bible' },
   { key: 'ESV',    label: 'ESV',    full: ESV_PROXY_URL ? 'English Standard Version (online only)' : 'English Standard Version (needs a free API key)', apiOnly: true },
