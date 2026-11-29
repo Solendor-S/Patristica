@@ -115,6 +115,12 @@ Patristica stands on the shoulders of many public-domain and openly licensed pro
 
 If you are a rights holder and have a concern about any content in this app, please open an issue.
 
+## License
+
+- **Code**: [MIT](LICENSE).
+- **Original content** (prefaces, Doctrine entries, curation, historical data and so on): [CC BY 4.0](LICENSE-CONTENT.md). Use it however you like, just credit Patristica.
+- **Third-party texts and data**: each keeps its own licence. Some are ShareAlike, NonCommercial or NoDerivatives; see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). The ESV, NASB and NKJV are not covered by any of this.
+
 ## Contributing
 
 Issues and pull requests are welcome — especially corrections to commentary accuracy, father metadata (dates, locations, traditions), and citation coverage.

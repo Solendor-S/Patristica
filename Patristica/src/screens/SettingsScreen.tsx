@@ -843,6 +843,21 @@ const CREDITS: { title: string; body: string; url?: string }[] = [
     body: "Eusebian section numbers and canon tables from the INTF, via the CrossWire Eusebian modules (public domain). Eusebius' Letter to Carpianus translated by Mark DelCogliano (public domain).",
     url: 'https://www.tertullian.org/fathers/eusebius_letter_to_carpianus.htm',
   },
+  {
+    title: 'Daily Mass',
+    body: 'Liturgical calendar from the Liturgical Calendar API by John R. D\'Orazio (Apache-2.0). Lectionary reading references from Felix Just, S.J. (catholic-resources.org). 1962 Missal propers from Missale Meum by Marcin Molenda (MIT).',
+    url: 'https://litcal.johnromanodorazio.com',
+  },
+  {
+    title: 'Other datasets',
+    body: 'OT quotation spans in the New Testament from the Levinsohn OT quotation data, via the Open Greek New Testament project by Eliran Wong (CC BY-SA 4.0). KJV-to-Hebrew word mapping from the Open Hebrew Bible project by Eliran Wong. Syntax trees: MACULA Greek and Hebrew, © Biblica, Inc. (CC BY 4.0). People & Places: STEPBible TIPNR (CC BY 4.0) and OpenBible.info coordinates (CC BY 4.0).',
+    url: 'https://github.com/eliranwong/OpenGNT',
+  },
+  {
+    title: 'Licences',
+    body: "Patristica's code is MIT licensed and its original content is CC BY 4.0. The texts and data above keep their own licences. Full details are in the project's LICENSE and THIRD_PARTY_NOTICES files.",
+    url: 'https://github.com/Solendor-S/Patristica/blob/master/THIRD_PARTY_NOTICES.md',
+  },
 ]
 
 function CreditsModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
