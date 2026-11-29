@@ -722,6 +722,20 @@ export async function setRedLetterOn(db: SQLiteDatabase, on: boolean): Promise<v
   )
 }
 
+export async function getUiLanguage(db: SQLiteDatabase): Promise<string | null> {
+  const row = await db.getFirstAsync<{ value: string }>(
+    "SELECT value FROM settings WHERE key = 'ui_language'"
+  )
+  return row?.value ?? null
+}
+
+export async function setUiLanguage(db: SQLiteDatabase, value: string): Promise<void> {
+  await db.runAsync(
+    "INSERT OR REPLACE INTO settings (key, value) VALUES ('ui_language', ?)",
+    [value]
+  )
+}
+
 // ── Search history ────────────────────────────────────────
 
 export async function getSearchHistory(db: SQLiteDatabase): Promise<string[]> {

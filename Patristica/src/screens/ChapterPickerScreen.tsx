@@ -5,7 +5,8 @@ import {
 } from 'react-native'
 import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { RouteProp } from '@react-navigation/native'
-import { chapterCount } from '../data/books'
+import { chapterCount, bookLabel } from '../data/books'
+import { t } from '../i18n'
 import { useTranslation } from '../context/TranslationContext'
 import { useCanon } from '../context/CanonContext'
 import { StackActions } from '@react-navigation/native'
@@ -52,7 +53,7 @@ export default function ChapterPickerScreen({ navigation, route }: Props) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
           <Text style={s.backText}>✕</Text>
         </TouchableOpacity>
-        <Text style={s.title}>{book}</Text>
+        <Text style={s.title}>{bookLabel(book)}</Text>
       </View>
 
       <FlatList
@@ -62,7 +63,7 @@ export default function ChapterPickerScreen({ navigation, route }: Props) {
         contentContainerStyle={s.grid}
         ListHeaderComponent={!apocrypha ? (
           <TouchableOpacity style={s.prefaceRow} activeOpacity={0.7} onPress={() => goToChapter(0)}>
-            <Text style={s.prefaceText}>Preface</Text>
+            <Text style={s.prefaceText}>{t('picker.preface')}</Text>
           </TouchableOpacity>
         ) : null}
         renderItem={({ item }) =>

@@ -8,7 +8,8 @@ import type { RouteProp } from '@react-navigation/native'
 import { useChapterText } from '../context/PackContext'
 import { useTranslation } from '../context/TranslationContext'
 import { useCanon } from '../context/CanonContext'
-import { textSource } from '../data/books'
+import { textSource, bookLabel } from '../data/books'
+import { t } from '../i18n'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
 import type { BibleStackParamList } from '../types'
@@ -52,7 +53,7 @@ export default function VersePickerScreen({ navigation, route }: Props) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
           <Text style={s.backText}>✕</Text>
         </TouchableOpacity>
-        <Text style={s.title}>{book} {chapter}</Text>
+        <Text style={s.title}>{t('ref.chapter', { book: bookLabel(book), chapter })}</Text>
       </View>
 
       {verseCount === null

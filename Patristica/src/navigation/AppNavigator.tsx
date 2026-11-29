@@ -18,6 +18,7 @@ import { useTabletLayout } from '../context/TabletLayoutContext'
 import { useSpaceSaver } from '../context/SpaceSaverContext'
 import type { ThemeColors } from '../theme/themes'
 import type { RootTabParamList } from '../types'
+import { t, type TKey } from '../i18n'
 
 const StudySidebarStack = createNativeStackNavigator()
 
@@ -32,6 +33,12 @@ const TAB_ICONS: Record<keyof RootTabParamList, { active: IoniconsName; inactive
   Mass:     { active: 'flame',       inactive: 'flame-outline' },
   Library:  { active: 'folder-open', inactive: 'folder-open-outline' },
   Settings: { active: 'settings',    inactive: 'settings-outline' },
+}
+
+// Route names stay English: they are navigation keys. Only the visible label is translated.
+const TAB_LABELS: Record<keyof RootTabParamList, TKey> = {
+  Bible: 'tab.bible', Search: 'tab.search', Study: 'tab.study',
+  Mass: 'tab.mass', Library: 'tab.library', Settings: 'tab.settings',
 }
 
 function TabNavigator({ hideStudyTab }: { hideStudyTab?: boolean }) {
@@ -49,6 +56,7 @@ function TabNavigator({ hideStudyTab }: { hideStudyTab?: boolean }) {
     tabBarActiveTintColor: colors.accent,
     tabBarInactiveTintColor: colors.textMuted,
     tabBarLabelStyle: s.tabLabel,
+    tabBarLabel: t(TAB_LABELS[route.name as keyof RootTabParamList]),
     tabBarIcon: ({ focused, color, size }: { focused: boolean; color: string; size: number }) => {
       const icons = TAB_ICONS[route.name as keyof RootTabParamList]
       const name = focused ? icons.active : icons.inactive

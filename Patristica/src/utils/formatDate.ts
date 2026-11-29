@@ -1,5 +1,7 @@
+import { dateLocale } from '../i18n'
+
 export function formatDate(ts: number): string {
-  return new Date(ts).toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
+  return new Date(ts).toLocaleDateString(dateLocale(), { day: 'numeric', month: 'short', year: 'numeric' })
 }
 
 export function formatRelative(ts: number): string {

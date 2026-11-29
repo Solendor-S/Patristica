@@ -8,8 +8,9 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack'
 import type { RouteProp } from '@react-navigation/native'
 import {
   BOOKS, APOCRYPHA_BOOKS, APOCRYPHA_BOOK_NAMES, EARLY_TEXTS, EARLY_TEXT_NAMES,
-  CANON_BADGE, canonOtBooks, inCanon,
+  CANON_BADGE, canonOtBooks, inCanon, bookLabel,
 } from '../data/books'
+import { t, type TKey } from '../i18n'
 import { StackActions } from '@react-navigation/native'
 import { pendingNav } from '../navigation/pendingNav'
 import { useTheme } from '../context/ThemeContext'
@@ -31,32 +32,25 @@ const NT_BOOKS = BOOKS.filter(b => b.testament === 'NT')
 type BookEntry = typeof APOCRYPHA_BOOKS[number] | typeof EARLY_TEXTS[number]
 type BookPair  = [BookEntry, BookEntry | null]
 
+// Section titles are the English group keys from data/books.ts; display text
+// (title + description) comes from the `group.*` keys in src/i18n/en.ts.
 function buildSectionPairs<T extends { group?: string }>(
   arr: T[],
-  defs: { title: string; subtitle: string }[]
-): { title: string; subtitle: string; data: [T, T | null][] }[] {
-  return defs.map(s => {
-    const books = arr.filter(b => b.group === s.title)
+  titles: string[]
+): { title: string; data: [T, T | null][] }[] {
+  return titles.map(title => {
+    const books = arr.filter(b => b.group === title)
     const pairs: [T, T | null][] = []
     for (let i = 0; i < books.length; i += 2)
       pairs.push([books[i], books[i + 1] ?? null])
-    return { ...s, data: pairs }
+    return { title, data: pairs }
   })
 }
 
-const APOC_SECTION_DEFS = [
-  { title: 'Deuterocanon',    subtitle: 'Catholic & Orthodox churches' },
-  { title: 'Broader Canon',   subtitle: 'Some Orthodox traditions' },
-  { title: 'Ethiopian Canon', subtitle: 'Ethiopian Orthodox church' },
-]
+const APOC_SECTION_DEFS = ['Deuterocanon', 'Broader Canon', 'Ethiopian Canon']
 
 const EARLY_SECTIONS = buildSectionPairs(EARLY_TEXTS, [
-  { title: 'Early Church Writings', subtitle: 'Pre-canon Christian texts' },
-  { title: 'Ignatius Letters',      subtitle: 'Letters of Ignatius of Antioch (c. 107 AD)' },
-  { title: 'Apostolic Fathers',     subtitle: 'Sub-apostolic writings (c. 70–160 AD)' },
-  { title: 'Apologists',            subtitle: 'Second-century defences of the faith (c. 155–197 AD)' },
-  { title: 'Irenaeus',              subtitle: 'Against Heresies Books 1–5 (c. 180 AD)' },
-  { title: 'Spurious',              subtitle: 'Disputed or pseudonymous authorship' },
+  'Early Church Writings', 'Ignatius Letters', 'Apostolic Fathers', 'Apologists', 'Irenaeus', 'Spurious',
 ])
 
 if (__DEV__) {
@@ -91,8 +85,8 @@ function BookCard({
   return (
     <TouchableOpacity style={cardStyle} activeOpacity={0.7} onPress={() => onPress(entry.name)}>
       <View style={{ flex: 1 }}>
-        <Text style={s.bookName} numberOfLines={2}>{entry.name}</Text>
-        <Text style={s.chapterCount}>{entry.chapters} ch</Text>
+        <Text style={s.bookName} numberOfLines={2}>{bookLabel(entry.name)}</Text>
+        <Text style={s.chapterCount}>{t('picker.chapters', { count: entry.chapters })}</Text>
         {'date' in entry && !!entry.date && <Text style={s.earlyDate}>{entry.date}</Text>}
         {!!badge && <Text style={s.mutedBadge}>{badge}</Text>}
       </View>
@@ -135,10 +129,10 @@ export default function BookPickerScreen({ navigation, route }: Props) {
   }, [canon])
 
   const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: 'OT',    label: 'Old Testament', count: otBooks.length },
-    { key: 'NT',    label: 'New Testament', count: NT_BOOKS.length },
-    { key: 'APOC',  label: 'Apocrypha',     count: apocBooks.length },
-    { key: 'EARLY', label: 'Early Texts',   count: EARLY_TEXTS.length },
+    { key: 'OT',    label: t('picker.tab.ot'),    count: otBooks.length },
+    { key: 'NT',    label: t('picker.tab.nt'),    count: NT_BOOKS.length },
+    { key: 'APOC',  label: t('picker.tab.apoc'),  count: apocBooks.length },
+    { key: 'EARLY', label: t('picker.tab.early'), count: EARLY_TEXTS.length },
   ]
 
   const isSearching = query.trim().length > 0
@@ -146,11 +140,18 @@ export default function BookPickerScreen({ navigation, route }: Props) {
   const searchResults = useMemo(() => {
     if (!isSearching) return []
     const q = query.toLowerCase()
-    const canonical = BOOKS.filter(b => b.name.toLowerCase().includes(q))
-    const apocrypha = APOCRYPHA_BOOKS.filter(b => b.name.toLowerCase().includes(q))
-    const early     = EARLY_TEXTS.filter(b => b.name.toLowerCase().includes(q))
+    // Match the English name and the localised one, so either script finds the book.
+    const hit = (b: { name: string }) =>
+      b.name.toLowerCase().includes(q) || bookLabel(b.name).toLowerCase().includes(q)
+    const canonical = BOOKS.filter(hit)
+    const apocrypha = APOCRYPHA_BOOKS.filter(hit)
+    const early     = EARLY_TEXTS.filter(hit)
     return [...canonical, ...apocrypha, ...early]
   }, [query])
+
+  // Section titles are group keys (matched against data/books.ts), so translate only for display.
+  const groupTitle = (title: string) => t(`group.${title}` as TKey)
+  const groupDesc  = (title: string) => t(`group.${title}.desc` as TKey)
 
   const isApocBook  = (name: string) => APOCRYPHA_BOOK_NAMES.has(name)
 
@@ -176,12 +177,12 @@ export default function BookPickerScreen({ navigation, route }: Props) {
         <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
           <Text style={s.backText}>✕</Text>
         </TouchableOpacity>
-        <Text style={s.title}>Select Book</Text>
+        <Text style={s.title}>{t('picker.selectBook')}</Text>
       </View>
 
       <TextInput
         style={s.search}
-        placeholder="Search books…"
+        placeholder={t('picker.searchBooks')}
         placeholderTextColor={colors.textMuted}
         value={query}
         onChangeText={setQuery}
@@ -195,15 +196,15 @@ export default function BookPickerScreen({ navigation, route }: Props) {
             showsHorizontalScrollIndicator={false}
             contentContainerStyle={s.tabBarContent}
           >
-            {tabs.map(t => (
+            {tabs.map(tb => (
               <TouchableOpacity
-                key={t.key}
-                style={[s.tab, tab === t.key && s.tabActive]}
-                onPress={() => setTab(t.key)}
+                key={tb.key}
+                style={[s.tab, tab === tb.key && s.tabActive]}
+                onPress={() => setTab(tb.key)}
                 activeOpacity={0.7}
               >
-                <Text style={[s.tabLabel, tab === t.key && s.tabLabelActive]}>{t.label}</Text>
-                <Text style={[s.tabCount, tab === t.key && s.tabCountActive]}>{t.count} texts</Text>
+                <Text style={[s.tabLabel, tab === tb.key && s.tabLabelActive]}>{tb.label}</Text>
+                <Text style={[s.tabCount, tab === tb.key && s.tabCountActive]}>{t('picker.texts', { count: tb.count })}</Text>
               </TouchableOpacity>
             ))}
           </ScrollView>
@@ -212,7 +213,7 @@ export default function BookPickerScreen({ navigation, route }: Props) {
 
       {isSearching && searchResults.length === 0 && (
         <View style={s.noResults}>
-          <Text style={s.noResultsText}>No books found for "{query}"</Text>
+          <Text style={s.noResultsText}>{t('picker.noBooks', { query })}</Text>
         </View>
       )}
 
@@ -228,8 +229,8 @@ export default function BookPickerScreen({ navigation, route }: Props) {
             const cardStyle = outsideCanon               ? [s.card, s.cardApoc]
                             : item.testament === 'EARLY' ? [s.card, s.cardEarly]
                             : s.card
-            const badge = outsideCanon               ? 'Apocrypha'
-                        : item.testament === 'EARLY' ? 'Early Text'
+            const badge = outsideCanon               ? t('picker.badge.apocrypha')
+                        : item.testament === 'EARLY' ? t('picker.badge.early')
                         : CANON_BADGE[item.name]
             return <BookCard entry={item} cardStyle={cardStyle} badge={badge} onPress={navigateToBook} s={s} />
           }}
@@ -265,21 +266,19 @@ export default function BookPickerScreen({ navigation, route }: Props) {
           ListHeaderComponent={
             <View style={s.disclaimer}>
               <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
-              <Text style={s.disclaimerText}>
-                Early Christian writings outside the biblical canon. Included for historical and devotional study.
-              </Text>
+              <Text style={s.disclaimerText}>{t('picker.early.disclaimer')}</Text>
             </View>
           }
           renderSectionHeader={({ section }) => (
             <View style={s.sectionHeader}>
-              <Text style={s.sectionTitle}>{section.title}</Text>
-              <Text style={s.sectionSubtitle}>{section.subtitle}</Text>
+              <Text style={s.sectionTitle}>{groupTitle(section.title)}</Text>
+              <Text style={s.sectionSubtitle}>{groupDesc(section.title)}</Text>
             </View>
           )}
           renderItem={({ item: [a, b], section }) => {
             const spurious = section.title === 'Spurious'
             const cardStyle = [s.card, spurious ? s.cardSpurious : s.cardEarly]
-            const badge = spurious ? 'Spurious' : undefined
+            const badge = spurious ? t('picker.badge.spurious') : undefined
             const slugA = a ? packForContent('early_text', a.name)?.slug : undefined
             const slugB = b ? packForContent('early_text', b.name)?.slug : undefined
             return (
@@ -305,15 +304,13 @@ export default function BookPickerScreen({ navigation, route }: Props) {
           ListHeaderComponent={
             <View style={s.disclaimer}>
               <Ionicons name="information-circle-outline" size={16} color={colors.textMuted} />
-              <Text style={s.disclaimerText}>
-                These writings are outside the canon selected in Settings. Shown for historical and devotional study.
-              </Text>
+              <Text style={s.disclaimerText}>{t('picker.apoc.disclaimer')}</Text>
             </View>
           }
           renderSectionHeader={({ section }) => (
             <View style={s.sectionHeader}>
-              <Text style={s.sectionTitle}>{section.title}</Text>
-              <Text style={s.sectionSubtitle}>{section.subtitle}</Text>
+              <Text style={s.sectionTitle}>{groupTitle(section.title)}</Text>
+              <Text style={s.sectionSubtitle}>{groupDesc(section.title)}</Text>
             </View>
           )}
           renderItem={({ item: [a, b] }) => {

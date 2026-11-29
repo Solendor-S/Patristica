@@ -54,7 +54,8 @@ import { useFontSize, FONT_SIZE_MIN, FONT_SIZE_MAX } from '../context/FontSizeCo
 import { useReaderFont } from '../context/FontFamilyContext'
 import type { FontScopeKey } from '../context/FontFamilyContext'
 import type { ThemeColors } from '../theme/themes'
-import { BOOKS, BOOK_MAP, APOCRYPHA_BOOK_MAP, APOCRYPHA_BOOK_NAMES, EARLY_TEXT_MAP, shortBookName, DANIEL_GREEK_CHAPTERS, WEBC_DEUTERO, chapterCount, inCanon, kjvVerse, textSource } from '../data/books'
+import { BOOKS, BOOK_MAP, APOCRYPHA_BOOK_MAP, APOCRYPHA_BOOK_NAMES, EARLY_TEXT_MAP, shortBookName, bookLabel, localBookName, DANIEL_GREEK_CHAPTERS, WEBC_DEUTERO, chapterCount, inCanon, kjvVerse, textSource } from '../data/books'
+import { t } from '../i18n'
 import { useCanon } from '../context/CanonContext'
 import { getRawBookPreface } from '../data/bookPrefaces'
 import type { BookPreface } from '../data/bookPrefaces'
@@ -131,7 +132,8 @@ const BOOK_ABBREVS: Record<string, string> = {
   'Against Heresies Book 4': 'Ag. Her. 4',
   'Against Heresies Book 5': 'Ag. Her. 5',
 }
-const abbrevBook = (b: string) => BOOK_ABBREVS[b] ?? b
+// Prefer the localised name when the UI language has one (via shortBookName's compact form).
+const abbrevBook = (b: string) => (localBookName(b) ? shortBookName(b) : BOOK_ABBREVS[b] ?? b)
 
 function buildFnByWord(text: string, footnotes: Footnote[]): Map<number, Footnote> {
   const rawWords = text.split(/\s+/).filter(w => w)
@@ -1006,8 +1008,8 @@ function ShareModal({
 
   const rangeVerses = verses.filter(v => v.verse >= fromVerse && v.verse <= toVerse)
   const refLabel = fromVerse === toVerse
-    ? `${book} ${chapter}:${fromVerse}`
-    : `${book} ${chapter}:${fromVerse}–${toVerse}`
+    ? t('ref.verse', { book: bookLabel(book), chapter, verse: fromVerse })
+    : t('ref.range', { book: bookLabel(book), chapter, from: fromVerse, to: toVerse })
 
   const body = useMemo(
     () => rangeVerses
@@ -1040,9 +1042,9 @@ function ShareModal({
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={modal.overlay}>
         <View style={[modal.shareSheet, { paddingBottom: Math.max(24, 12 + bottom) }]}>
-          <Text style={modal.title}>Copy / Share Verses</Text>
-          <VerseStepper min={1} max={maxVerse} value={fromVerse} onChange={setFrom} label="From" colors={colors} />
-          <VerseStepper min={1} max={maxVerse} value={toVerse}   onChange={setTo}   label="To"   colors={colors} />
+          <Text style={modal.title}>{t('reader.share.title')}</Text>
+          <VerseStepper min={1} max={maxVerse} value={fromVerse} onChange={setFrom} label={t('reader.share.from')} colors={colors} />
+          <VerseStepper min={1} max={maxVerse} value={toVerse}   onChange={setTo}   label={t('reader.share.to')}   colors={colors} />
           <ScrollView style={modal.sharePreview} contentContainerStyle={{ padding: 12 }}>
             <Text style={modal.previewRef}>{refLabel}</Text>
             {rangeVerses.map(v => (
@@ -1054,15 +1056,15 @@ function ShareModal({
           </ScrollView>
           <View style={modal.shareBtnRow}>
             <TouchableOpacity style={modal.cancelBtn} onPress={onClose} activeOpacity={0.7}>
-              <Text style={modal.cancelLabel}>Cancel</Text>
+              <Text style={modal.cancelLabel}>{t('common.cancel')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={modal.copyBtn} onPress={doCopy} activeOpacity={0.7}>
               <Ionicons name="copy-outline" size={15} color={colors.accent} />
-              <Text style={modal.copyLabel}>Copy</Text>
+              <Text style={modal.copyLabel}>{t('common.copy')}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={modal.shareBtn} onPress={doShare} activeOpacity={0.7}>
               <Ionicons name="share-outline" size={15} color={colors.bgPrimary} />
-              <Text style={modal.shareLabel}>Share</Text>
+              <Text style={modal.shareLabel}>{t('common.share')}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -2172,10 +2174,10 @@ export default function ReaderScreen({ navigation, route }: Props) {
 
   const handleNoteDelete = () => {
     if (!noteSaved.trim()) return
-    Alert.alert('Delete note', 'Remove this note?', [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('reader.note.deleteTitle'), t('reader.note.deleteBody'), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete', style: 'destructive',
+        text: t('common.delete'), style: 'destructive',
         onPress: async () => {
           if (selectedVerse === null) return
           await deleteNote(userDb, book, chapter, selectedVerse)
@@ -2521,27 +2523,27 @@ export default function ReaderScreen({ navigation, route }: Props) {
 
   const { isInstalled: packInstalled, isDownloading: packDownloading, download: downloadPack, downloading: packDownloadProgress } = usePacks()
 
-  const renderTransRow = useCallback((t: typeof TRANSLATIONS[number], active: boolean, onPress: () => void) => {
-    const slug = TRANSLATION_PACK_SLUG[t.key]
+  const renderTransRow = useCallback((tr: typeof TRANSLATIONS[number], active: boolean, onPress: () => void) => {
+    const slug = TRANSLATION_PACK_SLUG[tr.key]
     const needsPack = !!slug
     const installed = !slug || packInstalled(slug)
     const isLoading = slug ? packDownloading(slug) : false
     const progress = slug ? (packDownloadProgress.get(slug) ?? 0) : 0
 
     return (
-      <TouchableOpacity key={t.key} style={modal.translationRow} activeOpacity={0.7}
+      <TouchableOpacity key={tr.key} style={modal.translationRow} activeOpacity={0.7}
         onPress={onPress}>
         <View style={modal.translationInfo}>
-          <Text style={[modal.translationKey, active && modal.translationKeyActive]}>{t.label}</Text>
-          <Text style={modal.translationFull}>{t.full}</Text>
-          {INCOMPLETE_DATASET_NOTE[t.key] && (
-            <Text style={{ fontSize: 10, color: colors.textMuted, marginTop: 1, fontStyle: 'italic' }}>{INCOMPLETE_DATASET_NOTE[t.key]}</Text>
+          <Text style={[modal.translationKey, active && modal.translationKeyActive]}>{tr.label}</Text>
+          <Text style={modal.translationFull}>{tr.full}</Text>
+          {INCOMPLETE_DATASET_NOTE[tr.key] && (
+            <Text style={{ fontSize: 10, color: colors.textMuted, marginTop: 1, fontStyle: 'italic' }}>{INCOMPLETE_DATASET_NOTE[tr.key]}</Text>
           )}
           {needsPack && !installed && !isLoading && (
-            <Text style={{ fontSize: 10, color: colors.textMuted, marginTop: 1 }}>🌐 Online · Tap ↓ to save offline</Text>
+            <Text style={{ fontSize: 10, color: colors.textMuted, marginTop: 1 }}>{t('reader.trans.online')}</Text>
           )}
           {isLoading && (
-            <Text style={{ fontSize: 10, color: colors.accent, marginTop: 1 }}>Downloading… {Math.round(progress * 100)}%</Text>
+            <Text style={{ fontSize: 10, color: colors.accent, marginTop: 1 }}>{t('reader.trans.downloading', { pct: Math.round(progress * 100) })}</Text>
           )}
         </View>
         {active && installed && <Ionicons name="checkmark" size={18} color={colors.accent} />}
@@ -2596,7 +2598,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
             onPress={() => { setTransPickerTab(splitOn ? 'split' : 'primary'); setTranslationPickerOpen(true) }}
             activeOpacity={0.7}
           >
-            <Text style={styles.apocBadgeText}>{isEarlyText ? 'Early Text' : source === 'KJVA' ? 'KJVA' : 'Apocrypha'}</Text>
+            <Text style={styles.apocBadgeText}>{isEarlyText ? t('reader.badge.early') : source === 'KJVA' ? 'KJVA' : t('reader.badge.apocrypha')}</Text>
             {!!WEBC_DEUTERO[book] && <Ionicons name="chevron-down" size={11} color={colors.textMuted} />}
           </TouchableOpacity>
         ) : (
@@ -2629,7 +2631,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
             onPress={() => setDssKeyOpen(true)}
             activeOpacity={0.7}
           >
-            <Text style={styles.dssKeyLabel}>Key</Text>
+            <Text style={styles.dssKeyLabel}>{t('common.key')}</Text>
           </TouchableOpacity>
         )}
         {(translation === 'BSB' || (parallelOn && compareTrans === 'BSB')) && (
@@ -2638,12 +2640,12 @@ export default function ReaderScreen({ navigation, route }: Props) {
             onPress={() => setBsbKeyOpen(true)}
             activeOpacity={0.7}
           >
-            <Text style={styles.dssKeyLabel}>Key</Text>
+            <Text style={styles.dssKeyLabel}>{t('common.key')}</Text>
           </TouchableOpacity>
         )}
         {isOnlineMode && (
           <View style={{ paddingHorizontal: 6, paddingVertical: 2, borderRadius: 4, borderWidth: 1, borderColor: colors.textMuted, marginRight: 4 }}>
-            <Text style={{ fontSize: 10, color: colors.textMuted, fontWeight: '600' }}>{isOutsideCanon ? '🌐' : '🌐 Online'}</Text>
+            <Text style={{ fontSize: 10, color: colors.textMuted, fontWeight: '600' }}>{isOutsideCanon ? '🌐' : `🌐 ${t('common.online')}`}</Text>
           </View>
         )}
         {/* Back / chapter number / forward */}
@@ -2662,7 +2664,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
             onPress={() => navigation.navigate('ChapterPicker', { book, apocrypha: isApocrypha, earlyText: isEarlyText })}
             activeOpacity={0.7}
           >
-            <Text style={styles.chapterNum}>{chapter === 0 ? 'P' : chapter}</Text>
+            <Text style={styles.chapterNum}>{chapter === 0 ? t('reader.prefaceShort') : chapter}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             onPress={navForward}
@@ -2687,28 +2689,28 @@ export default function ReaderScreen({ navigation, route }: Props) {
                 onPress={() => setTransPickerTab('primary')}
                 activeOpacity={0.7}
               >
-                <Text style={[modal.tabLabel, transPickerTab === 'primary' && modal.tabLabelActive]}>Primary</Text>
+                <Text style={[modal.tabLabel, transPickerTab === 'primary' && modal.tabLabelActive]}>{t('reader.trans.primary')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[modal.tab, transPickerTab === 'parallel' && modal.tabActive]}
                 onPress={() => setTransPickerTab('parallel')}
                 activeOpacity={0.7}
               >
-                <Text style={[modal.tabLabel, transPickerTab === 'parallel' && modal.tabLabelActive]}>Parallel</Text>
+                <Text style={[modal.tabLabel, transPickerTab === 'parallel' && modal.tabLabelActive]}>{t('reader.trans.parallel')}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={[modal.tab, transPickerTab === 'split' && modal.tabActive]}
                 onPress={() => setTransPickerTab('split')}
                 activeOpacity={0.7}
               >
-                <Text style={[modal.tabLabel, transPickerTab === 'split' && modal.tabLabelActive]}>Split</Text>
+                <Text style={[modal.tabLabel, transPickerTab === 'split' && modal.tabLabelActive]}>{t('reader.trans.split')}</Text>
               </TouchableOpacity>
             </View>
 
             <ScrollView bounces={false} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 16, gap: 4 }}>
               {transPickerTab === 'primary' ? (
                 <>
-                  <Text style={modal.sectionTitle}>English</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.english')}</Text>
                   {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly).map(t =>
                     renderTransRow(t, translation === t.key, () => {
                       setTranslation(t.key)
@@ -2717,7 +2719,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>Greek New Testament</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.greekNt')}</Text>
                   {TRANSLATIONS.filter(t => t.greekOnly).map(t =>
                     renderTransRow(t, translation === t.key, () => {
                       setTranslation(t.key)
@@ -2726,7 +2728,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>Old Testament Originals</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.otOriginals')}</Text>
                   {TRANSLATIONS.filter(t => t.otOriginal).map(t =>
                     renderTransRow(t, translation === t.key, () => {
                       setTranslation(t.key)
@@ -2735,7 +2737,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>English Old Testament</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.englishOt')}</Text>
                   {TRANSLATIONS.filter(t => t.otOnly).map(t =>
                     renderTransRow(t, translation === t.key, () => {
                       setTranslation(t.key)
@@ -2746,8 +2748,8 @@ export default function ReaderScreen({ navigation, route }: Props) {
                   <View style={modal.sectionDivider} />
                   <TouchableOpacity style={modal.rlRow} onPress={toggleRedLetter} activeOpacity={0.7}>
                     <View style={modal.translationInfo}>
-                      <Text style={modal.translationKey}>Red Letter</Text>
-                      <Text style={modal.translationFull}>Highlight words of Jesus in red</Text>
+                      <Text style={modal.translationKey}>{t('reader.redLetter')}</Text>
+                      <Text style={modal.translationFull}>{t('reader.redLetter.desc')}</Text>
                     </View>
                     <View style={[modal.rlToggle, redLetterOn && modal.rlToggleOn]}>
                       <View style={[modal.rlThumb, redLetterOn && modal.rlThumbOn]} />
@@ -2756,8 +2758,8 @@ export default function ReaderScreen({ navigation, route }: Props) {
                   {isDss && (
                     <TouchableOpacity style={modal.rlRow} onPress={toggleDssAllReadings} activeOpacity={0.7}>
                       <View style={modal.translationInfo}>
-                        <Text style={modal.translationKey}>DSS: All Readings</Text>
-                        <Text style={modal.translationFull}>Show all manuscript attestations per verse</Text>
+                        <Text style={modal.translationKey}>{t('reader.dssAll')}</Text>
+                        <Text style={modal.translationFull}>{t('reader.dssAll.desc')}</Text>
                       </View>
                       <View style={[modal.rlToggle, dssAllReadings && modal.rlToggleOn]}>
                         <View style={[modal.rlThumb, dssAllReadings && modal.rlThumbOn]} />
@@ -2778,9 +2780,9 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     }}
                   >
                     <View style={modal.translationInfo}>
-                      <Text style={modal.translationKey}>Show Split View</Text>
+                      <Text style={modal.translationKey}>{t('reader.split.show')}</Text>
                       <Text style={modal.translationFull}>
-                        {splitOn ? `${shortBookName(splitBook)} ${splitChapter}` : 'View two passages side by side'}
+                        {splitOn ? t('ref.chapter', { book: shortBookName(splitBook), chapter: splitChapter }) : t('reader.split.desc')}
                       </Text>
                     </View>
                     <View style={[modal.rlToggle, splitOn && { backgroundColor: colors.accent, borderColor: colors.accent }]}>
@@ -2788,7 +2790,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     </View>
                   </TouchableOpacity>
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>Right Pane Translation</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.rightPane')}</Text>
                   {/* apiOnly excluded: split reads straight from SQLite, and the ESV has no local text. */}
                   {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly && !t.apiOnly).map(t =>
                     renderTransRow(t, splitTranslation === t.key, () => {
@@ -2801,7 +2803,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>Greek New Testament</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.greekNt')}</Text>
                   {TRANSLATIONS.filter(t => t.greekOnly).map(t =>
                     renderTransRow(t, splitTranslation === t.key, () => {
                       setSplitTranslation(t.key as Translation)
@@ -2813,7 +2815,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>Old Testament Originals</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.otOriginals')}</Text>
                   {TRANSLATIONS.filter(t => t.otOriginal).map(t =>
                     renderTransRow(t, splitTranslation === t.key, () => {
                       setSplitTranslation(t.key as Translation)
@@ -2825,7 +2827,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>English Old Testament</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.englishOt')}</Text>
                   {TRANSLATIONS.filter(t => t.otOnly).map(t =>
                     renderTransRow(t, splitTranslation === t.key, () => {
                       setSplitTranslation(t.key as Translation)
@@ -2849,9 +2851,9 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     disabled={!compareTrans}
                   >
                     <View style={modal.translationInfo}>
-                      <Text style={[modal.translationKey, !compareTrans && modal.disabledText]}>Show Parallel</Text>
+                      <Text style={[modal.translationKey, !compareTrans && modal.disabledText]}>{t('reader.parallel.show')}</Text>
                       <Text style={modal.translationFull}>
-                        {compareTrans ? `Currently: ${compareTrans}` : 'Select a translation below'}
+                        {compareTrans ? t('reader.parallel.current', { trans: compareTrans }) : t('reader.parallel.select')}
                       </Text>
                     </View>
                     <View style={[modal.rlToggle, parallelOn && compareTrans && modal.rlToggleOn]}>
@@ -2859,7 +2861,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     </View>
                   </TouchableOpacity>
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>English</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.english')}</Text>
                   {/* apiOnly excluded: the ESV can't be loaded without the reader's key and a live request. */}
                   {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly && !t.apiOnly && t.key !== translation).map(t =>
                     renderTransRow(t, compareTrans === t.key, () => {
@@ -2867,21 +2869,21 @@ export default function ReaderScreen({ navigation, route }: Props) {
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>Greek New Testament</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.greekNt')}</Text>
                   {TRANSLATIONS.filter(t => t.greekOnly && t.key !== translation).map(t =>
                     renderTransRow(t, compareTrans === t.key, () => {
                       setCompareTrans(t.key); setParallelOn(true); setSplitOn(false); splitOnRef.current = false; saveSplitSetting('split_on', '0'); setTranslationPickerOpen(false)
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>Old Testament Originals</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.otOriginals')}</Text>
                   {TRANSLATIONS.filter(t => t.otOriginal && t.key !== translation).map(t =>
                     renderTransRow(t, compareTrans === t.key, () => {
                       setCompareTrans(t.key); setParallelOn(true); setSplitOn(false); splitOnRef.current = false; saveSplitSetting('split_on', '0'); setTranslationPickerOpen(false)
                     })
                   )}
                   <View style={modal.sectionDivider} />
-                  <Text style={modal.sectionTitle}>English Old Testament</Text>
+                  <Text style={modal.sectionTitle}>{t('reader.trans.englishOt')}</Text>
                   {TRANSLATIONS.filter(t => t.otOnly && t.key !== translation).map(t =>
                     renderTransRow(t, compareTrans === t.key, () => {
                       setCompareTrans(t.key); setParallelOn(true); setSplitOn(false); splitOnRef.current = false; saveSplitSetting('split_on', '0'); setTranslationPickerOpen(false)
@@ -2896,7 +2898,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
 
       {/* Verses */}
       {esvFallback && !loading && (
-        <Text style={styles.esvFallbackNote}>The {source} is busy right now, so this chapter is shown in the KJV.</Text>
+        <Text style={styles.esvFallbackNote}>{t('reader.apiBusy', { trans: source })}</Text>
       )}
       {loading ? (
         <View style={styles.center}>
@@ -2924,13 +2926,13 @@ export default function ReaderScreen({ navigation, route }: Props) {
         </View>
       ) : isGreekTrans && !isNT ? (
         <View style={styles.center}>
-          <Text style={styles.errorText}>{translation} is a Greek New Testament only.</Text>
-          <Text style={styles.errorSubText}>Switch to a different translation to read the Old Testament.</Text>
+          <Text style={styles.errorText}>{t('reader.greekOnly', { trans: translation })}</Text>
+          <Text style={styles.errorSubText}>{t('reader.greekOnly.sub')}</Text>
         </View>
       ) : isOTTrans && isNT ? (
         <View style={styles.center}>
-          <Text style={styles.errorText}>{translation} is an Old Testament only translation.</Text>
-          <Text style={styles.errorSubText}>Switch to a different translation to read the New Testament.</Text>
+          <Text style={styles.errorText}>{t('reader.otOnly', { trans: translation })}</Text>
+          <Text style={styles.errorSubText}>{t('reader.otOnly.sub')}</Text>
         </View>
       ) : chapter === 0 && !isApocrypha && prefaceData ? (
         <CanonicalPrefaceView
@@ -2951,7 +2953,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
         />
       ) : verses.length === 0 ? (
         <View style={styles.center}>
-          <Text style={styles.errorText}>No verses found for {book} {chapter}</Text>
+          <Text style={styles.errorText}>{t('reader.noVerses', { ref: t('ref.chapter', { book: bookLabel(book), chapter }) })}</Text>
         </View>
       ) : splitOn ? (
         <View style={styles.splitContainer}>
@@ -3225,7 +3227,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
               color={bookmarked ? colors.accent : colors.textSecondary}
             />
             <Text style={[styles.actionLabel, bookmarked && styles.actionLabelActive]}>
-              {bookmarked ? 'Bookmarked' : 'Bookmark'}
+              {bookmarked ? t('reader.bookmarked') : t('reader.bookmark')}
             </Text>
           </TouchableOpacity>
 
@@ -3241,13 +3243,13 @@ export default function ReaderScreen({ navigation, route }: Props) {
               )}
             </View>
             <Text style={[styles.actionLabel, !!currentHighlightColor && styles.actionLabelActive]}>
-              Highlight
+              {t('reader.highlight')}
             </Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionBtn} onPress={() => setShareModalOpen(true)} activeOpacity={0.7}>
             <Ionicons name="share-outline" size={22} color={colors.textSecondary} />
-            <Text style={styles.actionLabel}>Copy / Share</Text>
+            <Text style={styles.actionLabel}>{t('reader.copyShare')}</Text>
           </TouchableOpacity>
 
           <TouchableOpacity style={styles.actionBtn} onPress={() => setNotesOpen(true)} activeOpacity={0.7}>
@@ -3256,7 +3258,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
               size={22}
               color={noteSaved.trim() ? colors.accent : colors.textSecondary}
             />
-            <Text style={[styles.actionLabel, noteSaved.trim() && styles.actionLabelActive]}>Notes</Text>
+            <Text style={[styles.actionLabel, noteSaved.trim() && styles.actionLabelActive]}>{t('reader.notes')}</Text>
           </TouchableOpacity>
         </View>
 
@@ -3286,7 +3288,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
               activeOpacity={0.7}
             >
               <Ionicons name="close-circle-outline" size={20} color={colors.textMuted} />
-              <Text style={styles.colorRemoveLabel}>Remove</Text>
+              <Text style={styles.colorRemoveLabel}>{t('common.remove')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -3359,7 +3361,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
               activeOpacity={0.7}
             >
               <Ionicons name="chevron-back" size={20} color={canGoPrev ? colors.textSecondary : colors.textMuted} />
-              <Text style={[styles.footerLabel, !canGoPrev && styles.footerLabelDisabled]}>Prev</Text>
+              <Text style={[styles.footerLabel, !canGoPrev && styles.footerLabelDisabled]}>{t('reader.prev')}</Text>
             </TouchableOpacity>
 
             {selectedVerse !== null && (
@@ -3369,7 +3371,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
                 activeOpacity={0.8}
               >
                 <Ionicons name="school-outline" size={15} color={colors.bgPrimary} />
-                <Text style={styles.studyBtnLabel}>Study</Text>
+                <Text style={styles.studyBtnLabel}>{t('reader.study')}</Text>
               </TouchableOpacity>
             )}
 
@@ -3378,7 +3380,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
               onPress={() => canGoNext && goChapter(1)}
               activeOpacity={0.7}
             >
-              <Text style={[styles.footerLabel, !canGoNext && styles.footerLabelDisabled]}>Next</Text>
+              <Text style={[styles.footerLabel, !canGoNext && styles.footerLabelDisabled]}>{t('reader.next')}</Text>
               <Ionicons name="chevron-forward" size={20} color={canGoNext ? colors.textSecondary : colors.textMuted} />
             </TouchableOpacity>
           </>
@@ -3479,7 +3481,7 @@ export default function ReaderScreen({ navigation, route }: Props) {
           <View style={noteModal.sheet}>
             <View style={noteModal.header}>
               <Text style={noteModal.title}>
-                Note — {book} {chapter}:{selectedVerse}
+                {t('reader.note.title', { ref: t('ref.verse', { book: bookLabel(book), chapter, verse: selectedVerse ?? '' }) })}
               </Text>
               <View style={noteModal.headerRight}>
                 {!!noteSaved.trim() && (
@@ -3493,14 +3495,14 @@ export default function ReaderScreen({ navigation, route }: Props) {
               </View>
             </View>
             <Text style={noteModal.hint}>
-              {noteText !== noteSaved ? 'Saving…' : noteSaved.trim() ? 'Saved' : 'Start typing to add a note'}
+              {noteText !== noteSaved ? t('reader.note.saving') : noteSaved.trim() ? t('reader.note.saved') : t('reader.note.empty')}
             </Text>
             <TextInput
               style={noteModal.input}
               value={noteText}
               onChangeText={handleNoteChange}
               multiline
-              placeholder="Your notes on this verse…"
+              placeholder={t('reader.note.placeholder')}
               placeholderTextColor={colors.textMuted}
               textAlignVertical="top"
               autoCorrect
