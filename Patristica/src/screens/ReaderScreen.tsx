@@ -2711,7 +2711,16 @@ export default function ReaderScreen({ navigation, route }: Props) {
               {transPickerTab === 'primary' ? (
                 <>
                   <Text style={modal.sectionTitle}>{t('reader.trans.english')}</Text>
-                  {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly).map(t =>
+                  {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly && !t.otherLang).map(t =>
+                    renderTransRow(t, translation === t.key, () => {
+                      setTranslation(t.key)
+                      if (compareTrans === t.key) setCompareTrans(null)
+                      setTranslationPickerOpen(false)
+                    })
+                  )}
+                  <View style={modal.sectionDivider} />
+                  <Text style={modal.sectionTitle}>{t('reader.trans.otherLang')}</Text>
+                  {TRANSLATIONS.filter(t => t.otherLang).map(t =>
                     renderTransRow(t, translation === t.key, () => {
                       setTranslation(t.key)
                       if (compareTrans === t.key) setCompareTrans(null)
@@ -2792,7 +2801,19 @@ export default function ReaderScreen({ navigation, route }: Props) {
                   <View style={modal.sectionDivider} />
                   <Text style={modal.sectionTitle}>{t('reader.trans.rightPane')}</Text>
                   {/* apiOnly excluded: split reads straight from SQLite, and the ESV has no local text. */}
-                  {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly && !t.apiOnly).map(t =>
+                  {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly && !t.apiOnly && !t.otherLang).map(t =>
+                    renderTransRow(t, splitTranslation === t.key, () => {
+                      setSplitTranslation(t.key as Translation)
+                      saveSplitSetting('split_translation', t.key)
+                      setSplitOn(true); splitOnRef.current = true
+                      setParallelOn(false); setActiveSplitPane('left'); activeSplitPaneRef.current = 'left'
+                      saveSplitSetting('split_on', '1')
+                      setTranslationPickerOpen(false)
+                    })
+                  )}
+                  <View style={modal.sectionDivider} />
+                  <Text style={modal.sectionTitle}>{t('reader.trans.otherLang')}</Text>
+                  {TRANSLATIONS.filter(t => t.otherLang).map(t =>
                     renderTransRow(t, splitTranslation === t.key, () => {
                       setSplitTranslation(t.key as Translation)
                       saveSplitSetting('split_translation', t.key)
@@ -2863,7 +2884,14 @@ export default function ReaderScreen({ navigation, route }: Props) {
                   <View style={modal.sectionDivider} />
                   <Text style={modal.sectionTitle}>{t('reader.trans.english')}</Text>
                   {/* apiOnly excluded: the ESV can't be loaded without the reader's key and a live request. */}
-                  {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly && !t.apiOnly && t.key !== translation).map(t =>
+                  {TRANSLATIONS.filter(t => !t.greekOnly && !t.otOriginal && !t.otOnly && !t.apiOnly && !t.otherLang && t.key !== translation).map(t =>
+                    renderTransRow(t, compareTrans === t.key, () => {
+                      setCompareTrans(t.key); setParallelOn(true); setSplitOn(false); splitOnRef.current = false; saveSplitSetting('split_on', '0'); setTranslationPickerOpen(false)
+                    })
+                  )}
+                  <View style={modal.sectionDivider} />
+                  <Text style={modal.sectionTitle}>{t('reader.trans.otherLang')}</Text>
+                  {TRANSLATIONS.filter(t => t.otherLang && t.key !== translation).map(t =>
                     renderTransRow(t, compareTrans === t.key, () => {
                       setCompareTrans(t.key); setParallelOn(true); setSplitOn(false); splitOnRef.current = false; saveSplitSetting('split_on', '0'); setTranslationPickerOpen(false)
                     })

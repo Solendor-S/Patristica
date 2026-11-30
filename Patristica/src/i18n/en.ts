@@ -177,6 +177,7 @@ export const en = {
   'reader.trans.parallel': 'Parallel',
   'reader.trans.split': 'Split',
   'reader.trans.english': 'English',
+  'reader.trans.otherLang': 'Other languages',
   'reader.trans.greekNt': 'Greek New Testament',
   'reader.trans.otOriginals': 'Old Testament Originals',
   'reader.trans.englishOt': 'English Old Testament',

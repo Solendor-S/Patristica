@@ -175,6 +175,7 @@ export const ja: Partial<Record<TKey | OptKey, string>> = {
   'reader.trans.parallel': '対照',
   'reader.trans.split': '分割',
   'reader.trans.english': '英語',
+  'reader.trans.otherLang': 'その他の言語',
   'reader.trans.greekNt': 'ギリシア語新約聖書',
   'reader.trans.otOriginals': '旧約聖書の原典',
   'reader.trans.englishOt': '英語の旧約聖書',
