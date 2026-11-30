@@ -304,6 +304,9 @@ export const en = {
   'study.chShort': ' ch. {{chapter}}',
   'study.words.tap': 'Tap a verse in the Bible tab to study its words',
   // tools
+  'tools.aq.phil.intro': 'A primer on Thomistic metaphysics — the grammar behind the Church’s language about God, creation and the soul. Read in order; each section builds on the last.',
+  'tools.aq.phil.scripture': 'Where Scripture shows it',
+  'tools.aq.phil.next': 'Next: {{title}}',
   // Word study
   'tools.word.sirach3536': 'Greek and English number this chapter differently, so these words may not match the verse you selected.',
   'tools.word.sirach': 'About two-thirds of Sirach survives in Hebrew, but the Greek is the only complete text.',

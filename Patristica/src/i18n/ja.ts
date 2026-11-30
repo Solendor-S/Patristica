@@ -338,6 +338,9 @@ export const ja: Partial<Record<TKey | OptKey, string>> = {
   'study.chShort': ' {{chapter}}章',
   'study.words.tap': '聖書タブで節をタップすると、語句を学べます',
   // tools
+  'tools.aq.phil.intro': 'トマス形而上学の入門です。神・創造・霊魂についての教会の言葉を支える「文法」を学びます。各節は前の節を土台にしているので、順に読んでください。',
+  'tools.aq.phil.scripture': '聖書に見るその根拠',
+  'tools.aq.phil.next': '次へ：{{title}}',
   'tools.word.sirach3536': 'この章はギリシア語と英語で番号付けが異なるため、これらの語は選択した節と一致しない場合があります。',
   'tools.word.sirach': 'シラ書の約3分の2はヘブライ語で現存していますが、完全な本文はギリシア語のみです。',
   'tools.word.tobit': 'トビト記の断片はヘブライ語とアラム語で現存していますが、完全な本文はギリシア語のみです。',
