@@ -7,6 +7,8 @@ import { useSQLiteContext } from 'expo-sqlite'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
 import { ScripturePreviewModal } from './ScripturePreviewModal'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 // Matches full names ("Philippians 2:13") and abbreviated ("Phil. 2:13")
 const VERSE_RE_SRC = /\b((?:[1-4]\s+)?[A-Z][a-zA-Z]+\.?(?:\s+of\s+[A-Za-z]+)?)\s+(\d+):(\d+)\b/
@@ -71,6 +73,13 @@ function LinkedText({ text, style, accentColor, onRef }: {
 }
 
 type Severity = 'Major' | 'Significant' | 'Regional'
+
+// severity stays the data value (badge colour); only the shown label is translated
+const SEVERITY_KEY: Record<Severity, TKey> = {
+  Major: 'history.heresies.severity.major',
+  Significant: 'history.heresies.severity.significant',
+  Regional: 'history.heresies.severity.regional',
+}
 
 export interface Heresy {
   yearNum: number
@@ -335,23 +344,23 @@ function HeresyCard({ heresy, s, colors, onCouncilPress, onVerseRef, forceExpand
       </View>
       <View style={s.meta}>
         <View style={[s.badge, { backgroundColor: badge.bg }]}>
-          <Text style={[s.badgeText, { color: badge.text }]}>{heresy.severity}</Text>
+          <Text style={[s.badgeText, { color: badge.text }]}>{t(SEVERITY_KEY[heresy.severity])}</Text>
         </View>
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Condemned by</Text>
+        <Text style={s.infoLabel}>{t('history.heresies.condemnedBy')}</Text>
         {renderCondemned(heresy.condemned, s.infoText, colors.accent, onCouncilPress)}
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>What it taught</Text>
+        <Text style={s.infoLabel}>{t('history.heresies.taught')}</Text>
         <LinkedText text={heresy.taught} style={s.infoText} accentColor={colors.accent} onRef={onVerseRef} />
       </View>
 
       {showWhy && (
         <View style={s.infoBox}>
-          <Text style={s.infoLabel}>Why condemned</Text>
+          <Text style={s.infoLabel}>{t('history.heresies.whyCondemned')}</Text>
           <LinkedText text={heresy.why} style={s.infoText} accentColor={colors.accent} onRef={onVerseRef} />
         </View>
       )}
@@ -362,7 +371,7 @@ function HeresyCard({ heresy, s, colors, onCouncilPress, onVerseRef, forceExpand
           size={14}
           color={colors.accent}
         />
-        <Text style={s.expandLabel}>{showWhy ? 'Hide reasoning' : 'Why condemned'}</Text>
+        <Text style={s.expandLabel}>{showWhy ? t('history.heresies.hideReasoning') : t('history.heresies.whyCondemned')}</Text>
       </TouchableOpacity>
     </View>
   )
@@ -404,7 +413,7 @@ export default function HeresiesPanel({ onCouncilPress, jumpTo }: {
         <Ionicons name="search" size={16} color={colors.textMuted} style={s.searchIcon} />
         <TextInput
           style={s.searchInput}
-          placeholder="Filter heresies…"
+          placeholder={t('history.heresies.filter')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -441,7 +450,7 @@ export default function HeresiesPanel({ onCouncilPress, jumpTo }: {
         )}
         ListEmptyComponent={
           <View style={s.empty}>
-            <Text style={s.emptyText}>No heresies match "{query}"</Text>
+            <Text style={s.emptyText}>{t('history.heresies.noMatch', { query })}</Text>
           </View>
         }
       />

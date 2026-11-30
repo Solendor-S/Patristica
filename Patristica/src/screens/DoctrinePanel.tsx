@@ -18,6 +18,8 @@ import type { DoctrineEntry } from '../data/doctrineEntries'
 import { getFatherInfo } from '../data/fatherDates'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
+import { bookLabel } from '../data/books'
+import { t } from '../i18n'
 
 
 // ── Verse-ref parser ──────────────────────────────────────
@@ -54,7 +56,7 @@ function OverviewCard({ doctrine, onVerseRef }: {
   const segments = useMemo(() => parseVerseRefs(doctrine.development), [doctrine.development])
   return (
     <View style={styles.overviewCard}>
-      <Text style={styles.overviewTitle}>How this doctrine developed</Text>
+      <Text style={styles.overviewTitle}>{t('tools.doctrine.developed')}</Text>
       <Text style={styles.overviewText}>
         {segments.map((seg, i) =>
           seg.type === 'text' ? seg.content : (
@@ -115,7 +117,7 @@ function DoctrineEntryCard({ entry, onVerseRef }: {
         <View style={{ flex: 1 }}>
           <Text style={styles.fatherName}>{entry.father}</Text>
           <Text style={styles.workLine}>
-            {entry.work}{entry.ref ? `, ${entry.ref}` : ''} · c. {entry.year}
+            {t('tools.doctrine.workLine', { work: `${entry.work}${entry.ref ? `, ${entry.ref}` : ''}`, year: entry.year })}
           </Text>
         </View>
         {!!entry.tag && <Text style={styles.tag}>{entry.tag}</Text>}
@@ -128,18 +130,18 @@ function DoctrineEntryCard({ entry, onVerseRef }: {
         {!!entry.context && (
           <TouchableOpacity style={styles.action} onPress={toggle} activeOpacity={0.7}>
             <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={13} color={colors.accent} />
-            <Text style={styles.actionLabel}>{expanded ? 'Hide context' : 'Show context'}</Text>
+            <Text style={styles.actionLabel}>{expanded ? t('tools.doctrine.hide') : t('tools.doctrine.show')}</Text>
           </TouchableOpacity>
         )}
         {verse && (
           <TouchableOpacity style={styles.action} onPress={() => onVerseRef(verse.book, verse.chapter, verse.verse)} activeOpacity={0.7}>
             <Ionicons name="book-outline" size={13} color={colors.accent} />
-            <Text style={styles.actionLabel}>{entry.verse}</Text>
+            <Text style={styles.actionLabel}>{t('ref.verse', { book: bookLabel(verse.book), chapter: verse.chapter, verse: verse.verse })}</Text>
           </TouchableOpacity>
         )}
         <TouchableOpacity style={styles.action} onPress={() => Linking.openURL(entry.url)} activeOpacity={0.7}>
           <Ionicons name="open-outline" size={13} color={colors.accent} />
-          <Text style={styles.actionLabel}>Read in full</Text>
+          <Text style={styles.actionLabel}>{t('tools.doctrine.readFull')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -230,14 +232,14 @@ export default function DoctrinePanel() {
       </ScrollView>
 
       <Text style={styles.disclaimer}>
-        Views expressed by Church Fathers may not reflect biblical teachings. Cross-reference with Scripture.
+        {t('tools.doctrine.disclaimer')}
       </Text>
 
       {!selected ? (
         <View style={styles.empty}>
           <Ionicons name="library-outline" size={52} color={colors.border} />
-          <Text style={styles.emptyTitle}>Select a doctrine</Text>
-          <Text style={styles.emptyText}>See how the church fathers developed their teaching over the centuries</Text>
+          <Text style={styles.emptyTitle}>{t('tools.doctrine.select')}</Text>
+          <Text style={styles.emptyText}>{t('tools.doctrine.selectHint')}</Text>
         </View>
       ) : (
         <FlatList
@@ -247,7 +249,7 @@ export default function DoctrinePanel() {
           ListHeaderComponent={<OverviewCard doctrine={selected} onVerseRef={handleVerseRef} />}
           ListFooterComponent={
             <Text style={styles.footer}>
-              Translations: Ante-Nicene and Nicene & Post-Nicene Fathers (public domain), via New Advent.
+              {t('tools.doctrine.footer')}
             </Text>
           }
           renderItem={({ item }) =>

@@ -12,6 +12,8 @@ import { TRADITION_COLORS } from '../data/traditionColors'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
 import type { SelectedVerse } from '../types'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 interface Props {
   selected: SelectedVerse | null
@@ -54,10 +56,10 @@ const RESOLVED_LETTERS_JSON = JSON.stringify(RESOLVED_LETTERS)
 const LETTER_TRADITIONS = [...new Set(FATHER_LETTERS.map(l => l.tradition))].sort()
 const SORTED_CITIES = [...FATHER_CITIES].sort((a, b) => a.displayName.localeCompare(b.displayName))
 
-const GROUPS = [
-  { label: 'Old Testament',   ids: ['abraham', 'exodus', 'exile'] },
-  { label: 'New Testament',   ids: ['jesus-ministry', 'seven-churches', 'jonah', 'flight-egypt'] },
-  { label: "Paul's Journeys", ids: ['paul-1', 'paul-2', 'paul-3', 'paul-4'] },
+const GROUPS: { label: TKey; ids: string[] }[] = [
+  { label: 'history.map.group.ot',   ids: ['abraham', 'exodus', 'exile'] },
+  { label: 'history.map.group.nt',   ids: ['jesus-ministry', 'seven-churches', 'jonah', 'flight-egypt'] },
+  { label: 'history.map.group.paul', ids: ['paul-1', 'paul-2', 'paul-3', 'paul-4'] },
 ]
 
 // CARTO basemaps need a key since Sept 2026 (free non-commercial tier). Set in .env.
@@ -554,7 +556,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
             activeOpacity={0.8}
           >
             <Ionicons name="map-outline" size={13} color={mode === 'journeys' ? colors.accent : colors.textMuted} />
-            <Text style={[styles.modeBtnLabel, mode === 'journeys' && styles.modeBtnLabelActive]}>Journeys</Text>
+            <Text style={[styles.modeBtnLabel, mode === 'journeys' && styles.modeBtnLabelActive]}>{t('history.map.mode.journeys')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.modeBtn, mode === 'fathers' && styles.modeBtnActive]}
@@ -562,7 +564,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
             activeOpacity={0.8}
           >
             <Ionicons name="people-outline" size={13} color={mode === 'fathers' ? colors.accent : colors.textMuted} />
-            <Text style={[styles.modeBtnLabel, mode === 'fathers' && styles.modeBtnLabelActive]}>Fathers</Text>
+            <Text style={[styles.modeBtnLabel, mode === 'fathers' && styles.modeBtnLabelActive]}>{t('history.map.mode.fathers')}</Text>
           </TouchableOpacity>
           <TouchableOpacity
             style={[styles.modeBtn, mode === 'letters' && styles.modeBtnActive]}
@@ -570,7 +572,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
             activeOpacity={0.8}
           >
             <Ionicons name="mail-outline" size={13} color={mode === 'letters' ? colors.accent : colors.textMuted} />
-            <Text style={[styles.modeBtnLabel, mode === 'letters' && styles.modeBtnLabelActive]}>Letters</Text>
+            <Text style={[styles.modeBtnLabel, mode === 'letters' && styles.modeBtnLabelActive]}>{t('history.map.mode.letters')}</Text>
           </TouchableOpacity>
           {!!places?.length && (
             <TouchableOpacity
@@ -579,7 +581,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
               activeOpacity={0.8}
             >
               <Ionicons name="location-outline" size={13} color={mode === 'places' ? colors.accent : colors.textMuted} />
-              <Text style={[styles.modeBtnLabel, mode === 'places' && styles.modeBtnLabelActive]}>Places</Text>
+              <Text style={[styles.modeBtnLabel, mode === 'places' && styles.modeBtnLabelActive]}>{t('history.map.mode.places')}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -598,7 +600,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
                   <Text style={styles.selectorLabel} numberOfLines={1}>{activeJourney.label}</Text>
                 </>
               ) : (
-                <Text style={styles.selectorPlaceholder}>Select a journey…</Text>
+                <Text style={styles.selectorPlaceholder}>{t('history.map.selectJourney')}</Text>
               )}
               <Ionicons
                 name={selectorOpen ? 'chevron-up' : 'chevron-down'}
@@ -616,7 +618,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
               >
                 {GROUPS.map(group => (
                   <View key={group.label}>
-                    <Text style={styles.groupLabel}>{group.label}</Text>
+                    <Text style={styles.groupLabel}>{t(group.label)}</Text>
                     {JOURNEYS.filter(j => group.ids.includes(j.id)).map(j => (
                       <TouchableOpacity
                         key={j.id}
@@ -655,7 +657,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
               >
                 {selectedPlaceCity
                   ? <Text style={styles.selectorLabel} numberOfLines={1}>{selectedPlaceCity.displayName}</Text>
-                  : <Text style={styles.selectorPlaceholder}>Place…</Text>
+                  : <Text style={styles.selectorPlaceholder}>{t('history.map.place')}</Text>
                 }
                 <Ionicons
                   name={selectedPlaceCity ? 'close-circle' : placeSelectorOpen ? 'chevron-up' : 'chevron-down'}
@@ -676,7 +678,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
               >
                 {selectedFather
                   ? <Text style={styles.selectorLabel} numberOfLines={1}>{selectedFather}</Text>
-                  : <Text style={styles.selectorPlaceholder}>Father…</Text>
+                  : <Text style={styles.selectorPlaceholder}>{t('history.map.father')}</Text>
                 }
                 <Ionicons
                   name={selectedFather ? 'close-circle' : fatherSelectorOpen ? 'chevron-up' : 'chevron-down'}
@@ -738,7 +740,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
               >
                 {letterTradition
                   ? <Text style={styles.selectorLabel} numberOfLines={1}>{letterTradition}</Text>
-                  : <Text style={styles.selectorPlaceholder}>Tradition…</Text>
+                  : <Text style={styles.selectorPlaceholder}>{t('history.map.tradition')}</Text>
                 }
                 <Ionicons
                   name={letterTradition ? 'close-circle' : letterTradSelectorOpen ? 'chevron-up' : 'chevron-down'}
@@ -759,7 +761,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
               >
                 {letterSender
                   ? <Text style={styles.selectorLabel} numberOfLines={1}>{letterSender}</Text>
-                  : <Text style={styles.selectorPlaceholder}>Sender…</Text>
+                  : <Text style={styles.selectorPlaceholder}>{t('history.map.sender')}</Text>
                 }
                 <Ionicons
                   name={letterSender ? 'close-circle' : letterSendSelectorOpen ? 'chevron-up' : 'chevron-down'}
@@ -814,7 +816,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
           <View style={styles.cityCardInner}>
             <Text style={styles.cityName}>{cityCard.name}</Text>
             <Text style={styles.cityDesc}>{cityCard.description}</Text>
-            <Text style={styles.cityDismiss}>Tap to dismiss</Text>
+            <Text style={styles.cityDismiss}>{t('history.map.dismiss')}</Text>
           </View>
         </TouchableOpacity>
       )}
@@ -866,7 +868,7 @@ export default function MapPanel({ selected, onNavigateToFather, places }: Props
             <Text style={[styles.cityDesc, { color: colors.textMuted }]}>
               {letterCard.fromCity} → {letterCard.toCity} · {letterCard.year}
             </Text>
-            <Text style={styles.cityDismiss}>Tap to dismiss</Text>
+            <Text style={styles.cityDismiss}>{t('history.map.dismiss')}</Text>
           </View>
         </TouchableOpacity>
       )}

@@ -6,6 +6,8 @@ import { useChapterText } from '../context/PackContext'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
 import { stripUsfm } from '../data/redLetter'
+import { bookLabel } from '../data/books'
+import { t } from '../i18n'
 import { pendingNav } from '../navigation/pendingNav'
 import {
   parallelsForVerse, formatRange, isGospel, CANON_LABELS, ROMAN, CARPIANUS,
@@ -21,9 +23,9 @@ interface Props {
 type VerseText = { chapter: number; verse: number; text: string }
 
 function canonLine(s: EusebianSection): string {
-  if (s.canons.length === 0) return 'Outside the canon tables'
+  if (s.canons.length === 0) return t('tools.par.outside')
   return s.canons
-    .map(c => `Canon ${ROMAN[c]} · ${c === 10 ? `Unique to ${s.gospel}` : CANON_LABELS[c]}`)
+    .map(c => t('tools.par.canon', { n: ROMAN[c], label: c === 10 ? t('tools.par.unique', { gospel: bookLabel(s.gospel) }) : CANON_LABELS[c] }))
     .join('\n')
 }
 
@@ -100,32 +102,24 @@ export default function ParallelsPanel({ selected, translation, onGoTo }: Props)
   const about = (
     <View style={styles.card}>
       <TouchableOpacity style={styles.aboutHeader} onPress={() => setAboutOpen(o => !o)} activeOpacity={0.7}>
-        <Text style={styles.aboutTitle}>About the Eusebian Canons</Text>
+        <Text style={styles.aboutTitle}>{t('tools.par.aboutTitle')}</Text>
         <Ionicons name={aboutOpen ? 'chevron-up' : 'chevron-down'} size={16} color={colors.textMuted} />
       </TouchableOpacity>
       {aboutOpen && (
         <>
-          <Text style={styles.note}>
-            In the 4th century Eusebius of Caesarea divided each Gospel into numbered sections and drew up
-            ten tables listing which sections tell of the same things. Copied into the margins of Gospel
-            manuscripts for over a thousand years, they were the Church's harmony of the Gospels. He explains
-            the system in this letter:
-          </Text>
+          <Text style={styles.note}>{t('tools.par.aboutIntro')}</Text>
           {CARPIANUS.map((p, i) => <Text key={i} style={styles.para}>{p}</Text>)}
-          <Text style={styles.note}>
-            Eusebius, Letter to Carpianus, tr. Mark DelCogliano (public domain). Section and table data: INTF,
-            via the CrossWire Eusebian modules (public domain).
-          </Text>
+          <Text style={styles.note}>{t('tools.par.aboutCredit')}</Text>
         </>
       )}
     </View>
   )
 
-  if (!selected) return empty('book-outline', 'No verse selected', 'Tap a Gospel verse in the Bible tab to see its parallels')
+  if (!selected) return empty('book-outline', t('tools.par.noVerse'), t('tools.par.noVerseHint'))
   if (!isGospel(selected.book)) {
     return (
       <ScrollView contentContainerStyle={styles.list}>
-        {empty('git-compare-outline', 'Gospels only', 'Gospel parallels cover Matthew, Mark, Luke and John.')}
+        {empty('git-compare-outline', t('tools.par.gospelsOnly'), t('tools.par.gospelsOnlyHint'))}
         {about}
       </ScrollView>
     )
@@ -137,17 +131,14 @@ export default function ParallelsPanel({ selected, translation, onGoTo }: Props)
         <View key={`${b.gospel}${b.section}`} style={styles.block}>
           <View style={styles.headerCard}>
             <Text style={styles.headerTitle}>
-              {b.gospel} §{b.section} · {formatRange(b)}
+              {bookLabel(b.gospel)} §{b.section} · {formatRange(b)}
             </Text>
             <Text style={styles.headerSub}>{canonLine(b)}</Text>
             {b.canons.length === 0 && (
-              <Text style={styles.note}>
-                Mark 16:9–20, the longer ending, is numbered in modern editions but lies outside
-                Eusebius' tables.
-              </Text>
+              <Text style={styles.note}>{t('tools.par.markEnding')}</Text>
             )}
             {b.canons.length === 1 && b.canons[0] === 10 && (
-              <Text style={styles.note}>Eusebius found no parallel to this section in the other Gospels.</Text>
+              <Text style={styles.note}>{t('tools.par.noParallel')}</Text>
             )}
           </View>
 
@@ -156,11 +147,11 @@ export default function ParallelsPanel({ selected, translation, onGoTo }: Props)
             const verses = texts[key]
             return (
               <View key={key} style={styles.card}>
-                <Text style={styles.cardTitle}>{p.gospel} §{p.section} · {formatRange(p)}</Text>
+                <Text style={styles.cardTitle}>{bookLabel(p.gospel)} §{p.section} · {formatRange(p)}</Text>
                 {verses === undefined ? (
                   <ActivityIndicator color={colors.accent} style={{ alignSelf: 'flex-start' }} />
                 ) : verses === null || verses.length === 0 ? (
-                  <Text style={styles.note}>Text unavailable offline</Text>
+                  <Text style={styles.note}>{t('tools.par.offline')}</Text>
                 ) : (
                   <Text style={styles.para}>
                     {verses.map(v => (
@@ -176,11 +167,11 @@ export default function ParallelsPanel({ selected, translation, onGoTo }: Props)
                 <View style={styles.actions}>
                   <TouchableOpacity style={styles.action} onPress={() => onGoTo(p.gospel, p.startCh, p.startV)} activeOpacity={0.7}>
                     <Ionicons name="arrow-forward" size={13} color={colors.accent} />
-                    <Text style={styles.actionText}>Go to passage</Text>
+                    <Text style={styles.actionText}>{t('tools.par.goTo')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={styles.action} onPress={() => sideBySide(p)} activeOpacity={0.7}>
                     <Ionicons name="albums-outline" size={13} color={colors.accent} />
-                    <Text style={styles.actionText}>Side by side</Text>
+                    <Text style={styles.actionText}>{t('tools.par.sideBySide')}</Text>
                   </TouchableOpacity>
                 </View>
               </View>

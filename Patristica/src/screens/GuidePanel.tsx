@@ -16,6 +16,8 @@ import { flashpointsForVerse, FlashpointSheet } from './SyntaxPanel'
 import type { Flashpoint } from '../data/syntaxFlashpoints'
 import type { CommentaryEntry, CrossRef, SelectedVerse } from '../types'
 import type { StudyTab } from './StudyScreen'
+import { bookLabel } from '../data/books'
+import { t } from '../i18n'
 
 interface Props {
   selected: SelectedVerse | null
@@ -69,8 +71,8 @@ export default function GuidePanel({ selected, studyVerse, entries, consensus, c
     return (
       <View style={s.center}>
         <Ionicons name="compass-outline" size={52} color={colors.border} />
-        <Text style={s.emptyTitle}>No verse selected</Text>
-        <Text style={s.muted}>Tap a verse in the Bible tab for a summary of everything on it</Text>
+        <Text style={s.emptyTitle}>{t('tools.guide.noVerse')}</Text>
+        <Text style={s.muted}>{t('tools.guide.noVerseHint')}</Text>
       </View>
     )
   }
@@ -88,7 +90,7 @@ export default function GuidePanel({ selected, studyVerse, entries, consensus, c
         <Ionicons name={icon} size={18} color={colors.accent} />
         <Text style={s.cardTitle}>{title}</Text>
         <Text style={s.count}>{count}</Text>
-        {!!tab && <Text style={s.seeAll}>See all ›</Text>}
+        {!!tab && <Text style={s.seeAll}>{t('tools.guide.seeAll')}</Text>}
       </TouchableOpacity>
       {body}
     </View>
@@ -96,21 +98,21 @@ export default function GuidePanel({ selected, studyVerse, entries, consensus, c
 
   return (
     <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 40 }}>
-      <Text style={s.heading}>{selected.book} {selected.chapter}:{selected.verse}</Text>
+      <Text style={s.heading}>{t('ref.verse', { book: bookLabel(selected.book), chapter: selected.chapter, verse: selected.verse ?? '' })}</Text>
 
       {!!flashpoints.length && flashpoints.map(f => (
         <TouchableOpacity key={f.id} style={s.fp} onPress={() => setFp(f)} activeOpacity={0.8}>
           <Ionicons name="git-branch-outline" size={16} color={colors.bgPrimary} />
-          <Text style={s.fpText} numberOfLines={2}>Disputed construction: {f.title}</Text>
+          <Text style={s.fpText} numberOfLines={2}>{t('tools.guide.disputed', { title: f.title })}</Text>
         </TouchableOpacity>
       ))}
 
-      {!!entries.length && card('people-outline', 'Church Fathers', entries.length, 'fathers', (
+      {!!entries.length && card('people-outline', t('tools.guide.fathers'), entries.length, 'fathers', (
         <View>
           {total > 0 && (
             <View style={s.bar}>
-              {Object.entries(consensus).sort((a, b) => b[1] - a[1]).map(([t, n]) => (
-                <View key={t} style={{ flex: n, backgroundColor: TRADITION_COLORS[t] ?? colors.textMuted }} />
+              {Object.entries(consensus).sort((a, b) => b[1] - a[1]).map(([trad, n]) => (
+                <View key={trad} style={{ flex: n, backgroundColor: TRADITION_COLORS[trad] ?? colors.textMuted }} />
               ))}
             </View>
           )}
@@ -123,22 +125,22 @@ export default function GuidePanel({ selected, studyVerse, entries, consensus, c
         </View>
       ))}
 
-      {!!crossRefs.length && card('git-network-outline', 'Cross-references', crossRefs.length, 'crossrefs', (
+      {!!crossRefs.length && card('git-network-outline', t('tools.guide.crossrefs'), crossRefs.length, 'crossrefs', (
         <View>
           {crossRefs.slice(0, 5).map(r => (
             <TouchableOpacity key={`${r.ref_book}${r.ref_chapter}:${r.ref_verse}`} style={s.item} onPress={() => onGoToRef(r)}>
-              <Text style={s.itemHead}>{r.ref_book} {r.ref_chapter}:{r.ref_verse}</Text>
+              <Text style={s.itemHead}>{t('ref.verse', { book: bookLabel(r.ref_book), chapter: r.ref_chapter, verse: r.ref_verse })}</Text>
               {!!r.text && <Text style={s.itemText} numberOfLines={2}>{stripUsfm(r.text)}</Text>}
             </TouchableOpacity>
           ))}
         </View>
       ))}
 
-      {parallelCount > 0 && card('copy-outline', 'Gospel parallels', parallelCount, 'parallels', (
-        <Text style={s.itemText}>{parallels.flatMap(p => p.parallels.map(q => `${q.gospel} ${q.startCh}:${q.startV}`)).slice(0, 6).join(' · ')}</Text>
+      {parallelCount > 0 && card('copy-outline', t('tools.guide.parallels'), parallelCount, 'parallels', (
+        <Text style={s.itemText}>{parallels.flatMap(p => p.parallels.map(q => t('ref.verse', { book: bookLabel(q.gospel), chapter: q.startCh, verse: q.startV }))).slice(0, 6).join(' · ')}</Text>
       ))}
 
-      {!!named.length && card('person-outline', 'People & places', named.length, 'people', (
+      {!!named.length && card('person-outline', t('tools.guide.people'), named.length, 'people', (
         <View style={s.chips}>
           {named.map(e => (
             <TouchableOpacity key={e.id} style={s.chip} onPress={() => onOpenPerson(e.id)}>
@@ -148,11 +150,11 @@ export default function GuidePanel({ selected, studyVerse, entries, consensus, c
         </View>
       ))}
 
-      {card('text-outline', 'Original language', 'Words · Clause', 'words', (
-        <TouchableOpacity onPress={() => onOpenTab('syntax')}><Text style={s.link}>Open the sentence structure (Clause view) ›</Text></TouchableOpacity>
+      {card('text-outline', t('tools.guide.original'), t('tools.guide.wordsClause'), 'words', (
+        <TouchableOpacity onPress={() => onOpenTab('syntax')}><Text style={s.link}>{t('tools.guide.openClause')}</Text></TouchableOpacity>
       ))}
 
-      {!!doctrine.length && card('school-outline', 'Doctrine', doctrine.length, 'doctrine', (
+      {!!doctrine.length && card('school-outline', t('tools.guide.doctrine'), doctrine.length, 'doctrine', (
         doctrine.slice(0, 2).map((d, i) => (
           <View key={i} style={s.item}>
             <Text style={s.itemHead}>{d.father} · {d.work}</Text>
@@ -161,10 +163,10 @@ export default function GuidePanel({ selected, studyVerse, entries, consensus, c
         ))
       ))}
 
-      {variants > 0 && card('document-text-outline', 'Textual variants', variants, 'historical')}
-      {josephus > 0 && card('library-outline', 'Josephus & historical sources', josephus, 'historical')}
-      {!!earlyCitations.length && card('book-outline', 'Cited by early Christian texts', earlyCitations.length, 'crossrefs')}
-      {!!note && card('create-outline', 'Your note', '', null, <Text style={s.itemText}>{note}</Text>)}
+      {variants > 0 && card('document-text-outline', t('tools.guide.variants'), variants, 'historical')}
+      {josephus > 0 && card('library-outline', t('tools.guide.josephus'), josephus, 'historical')}
+      {!!earlyCitations.length && card('book-outline', t('tools.guide.cited'), earlyCitations.length, 'crossrefs')}
+      {!!note && card('create-outline', t('tools.guide.note'), '', null, <Text style={s.itemText}>{note}</Text>)}
 
       <FlashpointSheet fp={fp} onClose={() => setFp(null)} />
     </ScrollView>

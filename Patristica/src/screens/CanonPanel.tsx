@@ -6,6 +6,8 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 // ── Types ────────────────────────────────────────────────
 
@@ -178,6 +180,18 @@ const STATUS_COLOR: Record<BookStatus, { bg: string; text: string }> = {
 
 const ERAS: Era[] = ['Pre-Nicene', 'Nicene', 'Post-Nicene']
 
+// ids stay English (data keys); only the shown labels are translated
+const ERA_KEY: Record<Era, TKey> = {
+  'Pre-Nicene': 'history.canon.era.pre',
+  'Nicene': 'history.canon.era.nicene',
+  'Post-Nicene': 'history.canon.era.post',
+}
+const STATUS_KEY: Record<BookStatus, TKey> = {
+  Accepted: 'history.canon.status.accepted',
+  Disputed: 'history.canon.status.disputed',
+  Rejected: 'history.canon.status.rejected',
+}
+
 // ── Sub-components ────────────────────────────────────────
 
 function SectionHeader({ title, s }: { title: string; s: ReturnType<typeof makeStyles> }) {
@@ -206,7 +220,7 @@ function DisputedBookRow({
             return (
               <View key={era} style={[s.eraChip, { backgroundColor: chip.bg }]}>
                 <Text style={[s.eraChipText, { color: chip.text }]}>
-                  {era.replace('Pre-Nicene', 'Pre').replace('Post-Nicene', 'Post')}
+                  {t(ERA_KEY[era])}
                 </Text>
               </View>
             )
@@ -266,7 +280,7 @@ function SourceCard({
       )}
       <TouchableOpacity style={s.expandBtn} onPress={toggle} activeOpacity={0.7}>
         <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.accent} />
-        <Text style={s.expandLabel}>{expanded ? 'Hide text' : 'Show primary source'}</Text>
+        <Text style={s.expandLabel}>{expanded ? t('history.canon.hideText') : t('history.canon.showSource')}</Text>
       </TouchableOpacity>
     </View>
   )
@@ -282,11 +296,11 @@ function EraLegend({ s }: { s: ReturnType<typeof makeStyles> }) {
         return (
           <View key={status} style={s.legendItem}>
             <View style={[s.legendDot, { backgroundColor: chip.bg, borderColor: chip.text }]} />
-            <Text style={[s.legendText, { color: chip.text }]}>{status}</Text>
+            <Text style={[s.legendText, { color: chip.text }]}>{t(STATUS_KEY[status])}</Text>
           </View>
         )
       })}
-      <Text style={s.legendEras}>  Pre / Nicene / Post</Text>
+      <Text style={s.legendEras}>{t('history.canon.legendEras')}</Text>
     </View>
   )
 }
@@ -335,7 +349,7 @@ export default function CanonPanel() {
         <Ionicons name="search" size={16} color={colors.textMuted} style={s.searchIcon} />
         <TextInput
           style={s.searchInput}
-          placeholder="Search canon history…"
+          placeholder={t('history.canon.search')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -353,19 +367,19 @@ export default function CanonPanel() {
         {/* Disputed / Notable Books */}
         {filteredBooks.length > 0 && (
           <>
-            <SectionHeader title="Disputed & Notable Books" s={s} />
+            <SectionHeader title={t('history.canon.disputedTitle')} s={s} />
             <Text style={s.sectionSubtitle}>
-              Tap a book to see the debate. Chips show reception across three eras.
+              {t('history.canon.disputedHint')}
             </Text>
             <EraLegend s={s} />
             <View style={s.card}>
               {/* Column headers */}
               <View style={s.disputedHeader}>
-                <Text style={s.disputedHeaderName}>Book</Text>
+                <Text style={s.disputedHeaderName}>{t('history.canon.book')}</Text>
                 <View style={s.eraChips}>
                   {ERAS.map(era => (
                     <Text key={era} style={s.eraHeaderLabel}>
-                      {era.replace('Pre-Nicene', 'Pre').replace('Post-Nicene', 'Post')}
+                      {t(ERA_KEY[era])}
                     </Text>
                   ))}
                 </View>
@@ -383,7 +397,7 @@ export default function CanonPanel() {
         {/* Canon Formation Milestones */}
         {filteredMilestones.length > 0 && (
           <>
-            <SectionHeader title="Canon Formation Timeline" s={s} />
+            <SectionHeader title={t('history.canon.timelineTitle')} s={s} />
             <View style={s.card}>
               {filteredMilestones.map((m, i) => (
                 <MilestoneRow
@@ -400,7 +414,7 @@ export default function CanonPanel() {
         {/* Primary Sources */}
         {filteredSources.length > 0 && (
           <>
-            <SectionHeader title="Primary Sources" s={s} />
+            <SectionHeader title={t('history.canon.sourcesTitle')} s={s} />
             {filteredSources.map(src => (
               <SourceCard key={src.title} source={src} s={s} colors={colors} />
             ))}
@@ -409,7 +423,7 @@ export default function CanonPanel() {
 
         {!hasResults && (
           <View style={s.empty}>
-            <Text style={s.emptyText}>No results for "{query}"</Text>
+            <Text style={s.emptyText}>{t('history.canon.noResults', { query })}</Text>
           </View>
         )}
       </ScrollView>

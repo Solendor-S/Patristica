@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, StyleSheet, LayoutAnimation, Linking } fr
 import { Ionicons } from '@expo/vector-icons'
 import { useNavigation } from '@react-navigation/native'
 import type { BottomTabNavigationProp } from '@react-navigation/bottom-tabs'
+import { t } from '../i18n'
 import { getFatherInfo } from '../data/fatherDates'
 import { TRADITION_COLORS } from '../data/traditionColors'
 import { getSourceUrl, getEarlyTextBook } from '../data/sourceLinks'
@@ -116,7 +117,7 @@ export default function EntryCard({ entry, book, chapter, verse, verseRef }: {
             activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
           >
-            <Text style={styles.readFullLabel}>Read in app</Text>
+            <Text style={styles.readFullLabel}>{t('study.readInApp')}</Text>
             <Ionicons name="book-outline" size={12} color={colors.accent} />
           </TouchableOpacity>
         ) : !!sourceUrl && (
@@ -126,7 +127,7 @@ export default function EntryCard({ entry, book, chapter, verse, verseRef }: {
             activeOpacity={0.7}
             hitSlop={{ top: 8, bottom: 8, left: 8, right: 4 }}
           >
-            <Text style={styles.readFullLabel}>Read full text</Text>
+            <Text style={styles.readFullLabel}>{t('study.readFull')}</Text>
             <Ionicons name="open-outline" size={12} color={colors.accent} />
           </TouchableOpacity>
         )}
@@ -139,7 +140,7 @@ export default function EntryCard({ entry, book, chapter, verse, verseRef }: {
 
       {hasMore && (
         <TouchableOpacity style={styles.expandBtn} onPress={toggle} activeOpacity={0.7}>
-          <Text style={styles.expandLabel}>{expanded ? 'Show less' : 'Show more'}</Text>
+          <Text style={styles.expandLabel}>{expanded ? t('study.showLess') : t('study.showMore')}</Text>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.accent} />
         </TouchableOpacity>
       )}

@@ -17,8 +17,9 @@ import type { GreekWord, HebrewWord, StrongsEntry, LexiconEntry, StrongsConcorda
 import { decodeMorphology, compactMorph, TAG_DEFINITIONS, GREEK_TAG_EXAMPLES, HEBREW_TAG_EXAMPLES } from '../utils/morphology'
 import { stripUsfm } from '../data/redLetter'
 import type { SelectedVerse, RootTabParamList } from '../types'
-import { APOCRYPHA_BOOK_NAMES, BOOKS, greekWordRef, isAramaic, kjvVerse, textSource } from '../data/books'
+import { APOCRYPHA_BOOK_NAMES, BOOKS, bookLabel, greekWordRef, isAramaic, kjvVerse, textSource } from '../data/books'
 import { useCanon } from '../context/CanonContext'
+import { t } from '../i18n'
 import { useTheme } from '../context/ThemeContext'
 import { useWordFocus } from '../context/WordFocusContext'
 import { useReaderFont } from '../context/FontFamilyContext'
@@ -68,10 +69,10 @@ const OT_SOURCES: { key: OtSource; label: string; desc: string }[] = [
 // with: Greek and English order this part of the book differently.
 function greekNote(book: string, chapter: number): string | null {
   if (book === 'Sirach' && (chapter === 35 || chapter === 36)) {
-    return 'Greek and English number this chapter differently, so these words may not match the verse you selected.'
+    return t('tools.word.sirach3536')
   }
-  if (book === 'Sirach') return 'About two-thirds of Sirach survives in Hebrew, but the Greek is the only complete text.'
-  if (book === 'Tobit') return 'Fragments of Tobit survive in Hebrew and Aramaic, but the Greek is the only complete text.'
+  if (book === 'Sirach') return t('tools.word.sirach')
+  if (book === 'Tobit') return t('tools.word.tobit')
   return null
 }
 
@@ -327,10 +328,10 @@ export function StrongsConcordanceModal({
             <View style={{ flex: 1 }}>
               <Text style={sc.lemma}>{lemma}</Text>
               <Text style={sc.meta}>
-                {translit} · {lang === 'greek' ? 'Greek' : 'Hebrew'} ·{' '}
+                {translit} · {lang === 'greek' ? t('tools.word.greek') : t('tools.word.hebrew')} ·{' '}
                 {hasFilter
-                  ? `${filteredResults.length} of ${results.length} verses · ${filteredMatchCount} of ${totalMatchCount} matches`
-                  : `${results.length} verse${results.length !== 1 ? 's' : ''} · ${totalMatchCount} matches`}
+                  ? t('tools.word.conc.filtered', { n: filteredResults.length, total: results.length, m: filteredMatchCount, mt: totalMatchCount })
+                  : t(results.length !== 1 ? 'tools.word.conc.counts.other' : 'tools.word.conc.counts.one', { n: results.length, m: totalMatchCount })}
               </Text>
             </View>
             <View style={sc.headerBtns}>
@@ -340,7 +341,7 @@ export function StrongsConcordanceModal({
                 activeOpacity={0.7}
               >
                 <Ionicons name="filter" size={13} color={hasFilter ? colors.bgPrimary : colors.accent} />
-                <Text style={[sc.filterBtnLabel, hasFilter && sc.filterBtnLabelActive]}>Filter</Text>
+                <Text style={[sc.filterBtnLabel, hasFilter && sc.filterBtnLabelActive]}>{t('tools.word.filter')}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={onClose} activeOpacity={0.7} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <Ionicons name="close" size={22} color={colors.textMuted} />
@@ -355,7 +356,7 @@ export function StrongsConcordanceModal({
             </View>
           ) : filteredResults.length === 0 ? (
             <View style={sc.loadingRow}>
-              <Text style={sc.emptyLabel}>No results for selected filter</Text>
+              <Text style={sc.emptyLabel}>{t('tools.word.conc.noResults')}</Text>
             </View>
           ) : (
             <FlatList
@@ -367,7 +368,7 @@ export function StrongsConcordanceModal({
                   const collapsed = collapsedBooks.has(item.book)
                   return (
                     <TouchableOpacity style={sc.bookHeader} onPress={() => toggleBook(item.book)} activeOpacity={0.7}>
-                      <Text style={sc.bookLabel}>{item.book}</Text>
+                      <Text style={sc.bookLabel}>{bookLabel(item.book)}</Text>
                       <View style={sc.bookHeaderRight}>
                         <Text style={sc.bookCount}>{item.count}</Text>
                         <Ionicons name={collapsed ? 'chevron-forward' : 'chevron-down'} size={13} color={colors.accent} />
@@ -382,7 +383,7 @@ export function StrongsConcordanceModal({
                     onPress={() => { onNavigate(r.book, r.chapter, r.verse); onClose() }}
                     activeOpacity={0.7}
                   >
-                    <Text style={sc.ref}>{r.book} {r.chapter}:{r.verse}</Text>
+                    <Text style={sc.ref}>{t('ref.verse', { book: bookLabel(r.book), chapter: r.chapter, verse: r.verse })}</Text>
                     {!!r.word && <Text style={sc.word}>{r.word}  {r.translit}</Text>}
                     <Text style={sc.text} numberOfLines={3}>{stripUsfm(r.text)}</Text>
                   </TouchableOpacity>
@@ -399,22 +400,22 @@ export function StrongsConcordanceModal({
         <View style={sc.overlay}>
           <View style={sc.filterSheet}>
             <View style={sc.filterHeader}>
-              <Text style={sc.filterTitle}>Filter by Scope</Text>
+              <Text style={sc.filterTitle}>{t('tools.word.conc.scope')}</Text>
               <TouchableOpacity onPress={() => setFilterOpen(false)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                 <Ionicons name="close" size={22} color={colors.textMuted} />
               </TouchableOpacity>
             </View>
 
             <View style={sc.testamentRow}>
-              {(['all', 'OT', 'NT'] as ConcTestament[]).map(t => (
+              {(['all', 'OT', 'NT'] as ConcTestament[]).map(tm => (
                 <TouchableOpacity
-                  key={t}
-                  style={[sc.testamentBtn, draftTestament === t && sc.testamentBtnActive]}
-                  onPress={() => selectDraftTestament(t)}
+                  key={tm}
+                  style={[sc.testamentBtn, draftTestament === tm && sc.testamentBtnActive]}
+                  onPress={() => selectDraftTestament(tm)}
                   activeOpacity={0.7}
                 >
-                  <Text style={[sc.testamentLabel, draftTestament === t && sc.testamentLabelActive]}>
-                    {t === 'all' ? 'All' : t === 'OT' ? 'Old Testament' : 'New Testament'}
+                  <Text style={[sc.testamentLabel, draftTestament === tm && sc.testamentLabelActive]}>
+                    {tm === 'all' ? t('tools.word.conc.all') : tm === 'OT' ? t('tools.word.conc.ot') : t('tools.word.conc.nt')}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -431,23 +432,23 @@ export function StrongsConcordanceModal({
                       onPress={() => toggleDraftBook(book)}
                       activeOpacity={0.7}
                     >
-                      <Text style={[sc.bookChipLabel, active && sc.bookChipLabelActive]}>{book}</Text>
+                      <Text style={[sc.bookChipLabel, active && sc.bookChipLabelActive]}>{bookLabel(book)}</Text>
                     </TouchableOpacity>
                   )
                 })}
               </ScrollView>
             ) : (
               <View style={sc.allBooksNote}>
-                <Text style={sc.allBooksText}>Searching all 66 books</Text>
+                <Text style={sc.allBooksText}>{t('tools.word.conc.allBooks')}</Text>
               </View>
             )}
 
             <View style={sc.filterFooter}>
               <TouchableOpacity style={sc.clearBtn} onPress={clearFilter} activeOpacity={0.7}>
-                <Text style={sc.clearBtnLabel}>Clear</Text>
+                <Text style={sc.clearBtnLabel}>{t('tools.word.conc.clear')}</Text>
               </TouchableOpacity>
               <TouchableOpacity style={sc.applyBtn} onPress={applyFilter} activeOpacity={0.7}>
-                <Text style={sc.applyBtnLabel}>Apply</Text>
+                <Text style={sc.applyBtnLabel}>{t('tools.word.conc.apply')}</Text>
               </TouchableOpacity>
             </View>
           </View>
@@ -544,7 +545,7 @@ export function TranslationVariantsModal({
             ) : (
               <View style={{ flex: 1 }}>
                 <Text style={sc.lemma}>{title}</Text>
-                <Text style={sc.meta}>Translation variants · {results.length} occurrence{results.length !== 1 ? 's' : ''}</Text>
+                <Text style={sc.meta}>{t(results.length !== 1 ? 'tools.word.variants.other' : 'tools.word.variants.one', { n: results.length })}</Text>
               </View>
             )}
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
@@ -563,7 +564,7 @@ export function TranslationVariantsModal({
                   activeOpacity={0.7}
                   onPress={() => { onNavigate(r.book, r.chapter, r.verse); onClose() }}
                 >
-                  <Text style={sc.ref}>{r.book} {r.chapter}:{r.verse}</Text>
+                  <Text style={sc.ref}>{t('ref.verse', { book: bookLabel(r.book), chapter: r.chapter, verse: r.verse })}</Text>
                   {!!r.word && <Text style={sc.word}>{r.word}  {r.translit}</Text>}
                   <HighlightedVerse
                     text={stripUsfm(r.text)}
@@ -591,7 +592,7 @@ export function TranslationVariantsModal({
                   onPress={() => setSelectedGloss(gloss)}
                 >
                   <Text style={{ flex: 1, fontSize: 16, color: colors.textPrimary, fontWeight: '500' }}>
-                    {gloss}
+                    {gloss === '(other)' ? t('tools.word.other') : gloss}
                   </Text>
                   <Text style={{ fontSize: 14, color: colors.textMuted, marginRight: 6 }}>
                     {verses.length}×
@@ -823,11 +824,11 @@ export default function WordStudyPanel({ selected }: Props) {
     setVersePreview({ text: '', loading: true })
     getVerse(db, clickedRef.book, clickedRef.chapter, clickedRef.verse)
       .then(row => {
-        const text = row?.text ?? 'Verse not found'
+        const text = row?.text ?? t('tools.word.verseNotFound')
         verseCache.current.set(key, text)
         setVersePreview({ text, loading: false })
       })
-      .catch(() => setVersePreview({ text: 'Error loading verse', loading: false }))
+      .catch(() => setVersePreview({ text: t('tools.word.verseError'), loading: false }))
   }, [clickedRef])
 
   /** All uses of the active word, or of `target` (a related word from the same domain). */
@@ -974,13 +975,13 @@ export default function WordStudyPanel({ selected }: Props) {
       <View key={x.lexId} style={[s.senseCard, here && s.senseCardHere]}>
         <View style={s.senseTop}>
           <Text style={s.sensePath}>
-            {x.domainPath || 'Unclassified'}{x.ln ? ` · L&N ${x.ln}` : ''}
+            {x.domainPath || t('tools.word.unclassified')}{x.ln ? ` · L&N ${x.ln}` : ''}
           </Text>
-          {here && <Text style={s.hereBadge}>used here</Text>}
+          {here && <Text style={s.hereBadge}>{t('tools.word.usedHere')}</Text>}
         </View>
         {!!x.definition && <Text style={s.senseDef}>{x.definition}</Text>}
         {!!x.glosses && <Text style={s.senseGloss}>{x.glosses}</Text>}
-        {x.aiGenerated && <Text style={s.aiTag}>Flagged AI-generated by UBS</Text>}
+        {x.aiGenerated && <Text style={s.aiTag}>{t('tools.word.aiFlag')}</Text>}
         {!!x.comments && (
           notesOpen === x.lexId ? (
             <LexiconMarkup
@@ -992,7 +993,7 @@ export default function WordStudyPanel({ selected }: Props) {
             />
           ) : (
             <TouchableOpacity onPress={() => setNotesOpen(x.lexId)} activeOpacity={0.7}>
-              <Text style={s.lexLink}>Notes</Text>
+              <Text style={s.lexLink}>{t('tools.word.notes')}</Text>
             </TouchableOpacity>
           )
         )}
@@ -1006,7 +1007,7 @@ export default function WordStudyPanel({ selected }: Props) {
     if (sem === null) {
       return (
         <Text style={s.lexNote}>
-          Semantic domains need a connection, or install the Lexicons pack from Library → Downloads.
+          {t('tools.word.domainsOffline')}
         </Text>
       )
     }
@@ -1017,21 +1018,21 @@ export default function WordStudyPanel({ selected }: Props) {
     const relatedShown = related ? (relatedAll ? related : related.slice(0, RELATED_CAP)) : []
     return (
       <View style={s.lexiconSection}>
-        <Text style={s.lexiconLabel}>Meaning · UBS Semantic Dictionary</Text>
+        <Text style={s.lexiconLabel}>{t('tools.word.meaning')}</Text>
         {shown.map(renderSense)}
         {others.length > 0 && (
           otherSensesOpen ? others.map(renderSense) : (
             <TouchableOpacity onPress={() => setOtherSensesOpen(true)} activeOpacity={0.7}>
-              <Text style={s.lexLink}>Other senses ({others.length})</Text>
+              <Text style={s.lexLink}>{t('tools.word.otherSenses', { n: others.length })}</Text>
             </TouchableOpacity>
           )
         )}
 
         {!!primarySense?.domainKey && related !== undefined && (related === null ? (
-          <Text style={s.lexNote}>Related words need a connection or the Lexicons pack.</Text>
+          <Text style={s.lexNote}>{t('tools.word.relatedOffline')}</Text>
         ) : related.length > 0 && (
           <View style={s.relatedWrap}>
-            <Text style={s.siLabel}>Related words · {primarySense.domainPath.split(' › ').pop()}</Text>
+            <Text style={s.siLabel}>{t('tools.word.related', { domain: primarySense.domainPath.split(' › ').pop() ?? '' })}</Text>
             <View style={s.relatedChips}>
               {relatedShown.map(m => (
                 <TouchableOpacity
@@ -1047,7 +1048,7 @@ export default function WordStudyPanel({ selected }: Props) {
               ))}
               {!relatedAll && related.length > RELATED_CAP && (
                 <TouchableOpacity style={s.morphChip} onPress={() => setRelatedAll(true)} activeOpacity={0.7}>
-                  <Text style={s.morphChipText}>Show all {related.length}</Text>
+                  <Text style={s.morphChipText}>{t('tools.word.showAll', { n: related.length })}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -1063,7 +1064,7 @@ export default function WordStudyPanel({ selected }: Props) {
                   {!!m.definition && <Text style={s.senseDef}>{m.definition}</Text>}
                   {!!m.gloss && <Text style={s.senseGloss}>{m.gloss}</Text>}
                   <TouchableOpacity onPress={() => openConcordance(m.strongs)} activeOpacity={0.7}>
-                    <Text style={s.lexLink}>See all uses →</Text>
+                    <Text style={s.lexLink}>{t('tools.word.seeAllUses')}</Text>
                   </TouchableOpacity>
                 </View>
               )
@@ -1080,8 +1081,8 @@ export default function WordStudyPanel({ selected }: Props) {
     return (
       <View style={s.center}>
         <Ionicons name="language-outline" size={52} color={colors.border} />
-        <Text style={s.emptyTitle}>No verse selected</Text>
-        <Text style={s.emptyText}>Tap a verse to view its original language words</Text>
+        <Text style={s.emptyTitle}>{t('tools.word.noVerse')}</Text>
+        <Text style={s.emptyText}>{t('tools.word.noVerseHint')}</Text>
       </View>
     )
   }
@@ -1100,11 +1101,11 @@ export default function WordStudyPanel({ selected }: Props) {
     <ScrollView ref={scrollViewRef} contentContainerStyle={s.container} keyboardShouldPersistTaps="handled">
       <View style={s.langRow}>
         <Text style={s.langLabel}>
-          {isNT ? 'Interlinear · Greek NT'
-            : isDeutero ? 'Interlinear · Septuagint'
-            : isLxx ? 'Interlinear · LXX'
-            : isAramaic(selected.book, selected.chapter, selected.verse ?? 0) ? 'Interlinear · Aramaic OT'
-            : 'Interlinear · Hebrew OT'}
+          {isNT ? t('tools.word.il.nt')
+            : isDeutero ? t('tools.word.il.sept')
+            : isLxx ? t('tools.word.il.lxx')
+            : isAramaic(selected.book, selected.chapter, selected.verse ?? 0) ? t('tools.word.il.aramaic')
+            : t('tools.word.il.hebrew')}
         </Text>
         {!isNT && !noSource && (
           <View style={s.textBadge}>
@@ -1135,10 +1136,10 @@ export default function WordStudyPanel({ selected }: Props) {
                   {needsPack && !installed && !loading && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
                       <Ionicons name="cloud-download-outline" size={11} color={colors.textMuted} />
-                      <Text style={{ fontSize: 9, color: colors.textMuted }}>Tap ↓ to download</Text>
+                      <Text style={{ fontSize: 9, color: colors.textMuted }}>{t('tools.word.tapDownload')}</Text>
                     </View>
                   )}
-                  {loading && <Text style={{ fontSize: 9, color: colors.accent, marginTop: 2 }}>Downloading…</Text>}
+                  {loading && <Text style={{ fontSize: 9, color: colors.accent, marginTop: 2 }}>{t('tools.word.downloading')}</Text>}
                 </TouchableOpacity>
                 {/* Star stays absolutely positioned top-right (original position) */}
                 <TouchableOpacity
@@ -1196,10 +1197,10 @@ export default function WordStudyPanel({ selected }: Props) {
                   {needsPack && !installed && !loading && (
                     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 2 }}>
                       <Ionicons name="cloud-download-outline" size={11} color={colors.textMuted} />
-                      <Text style={{ fontSize: 9, color: colors.textMuted }}>Tap ↓ to download</Text>
+                      <Text style={{ fontSize: 9, color: colors.textMuted }}>{t('tools.word.tapDownload')}</Text>
                     </View>
                   )}
-                  {loading && <Text style={{ fontSize: 9, color: colors.accent, marginTop: 2 }}>Downloading…</Text>}
+                  {loading && <Text style={{ fontSize: 9, color: colors.accent, marginTop: 2 }}>{t('tools.word.downloading')}</Text>}
                 </TouchableOpacity>
                 <TouchableOpacity
                   style={s.sourceStarBtn}
@@ -1239,7 +1240,7 @@ export default function WordStudyPanel({ selected }: Props) {
 
       {isHebrew && selected.book === 'Psalms' && (
         <Text style={s.psalmDisclaimer}>
-          Note: Strongs tagging and English glosses for Hebrew Psalms may be approximate due to morphological splitting in the source data.
+          {t('tools.word.psalmNote')}
         </Text>
       )}
 
@@ -1250,23 +1251,23 @@ export default function WordStudyPanel({ selected }: Props) {
       {!words.length ? (
         <View style={s.center}>
           <Ionicons name="language-outline" size={52} color={colors.border} />
-          <Text style={s.emptyTitle}>{wordsFailed ? "Couldn't load these words" : 'No words found'}</Text>
+          <Text style={s.emptyTitle}>{wordsFailed ? t('tools.word.loadFail') : t('tools.word.noWords')}</Text>
           <Text style={s.emptyText}>
-            {wordsFailed ? 'Check your connection and try again'
-              : noSource ? 'No original-language text for this book yet'
-              : isDeutero ? 'This verse is missing from the Greek edition used here'
-              : `No ${isNT ? 'Greek' : isLxx ? 'LXX Greek' : 'Hebrew'} data for this verse`}
+            {wordsFailed ? t('tools.word.checkConn')
+              : noSource ? t('tools.word.noOriginal')
+              : isDeutero ? t('tools.word.missingGreek')
+              : t(isNT ? 'tools.word.noData.greek' : isLxx ? 'tools.word.noData.lxx' : 'tools.word.noData.hebrew')}
           </Text>
           {wordsFailed && (
-            <TouchableOpacity style={[s.allUsesBtn, { marginTop: 14 }]} onPress={() => setRetryTick(t => t + 1)} activeOpacity={0.7}>
-              <Text style={s.allUsesBtnLabel}>Retry</Text>
+            <TouchableOpacity style={[s.allUsesBtn, { marginTop: 14 }]} onPress={() => setRetryTick(n => n + 1)} activeOpacity={0.7}>
+              <Text style={s.allUsesBtnLabel}>{t('tools.word.retry')}</Text>
             </TouchableOpacity>
           )}
         </View>
       ) : (
       <>
       {selected.verse === 0 && (
-        <Text style={[s.superscriptionLabel, { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 }]}>SUPERSCRIPTION</Text>
+        <Text style={[s.superscriptionLabel, { paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 }]}>{t('tools.word.superscription')}</Text>
       )}
       <View style={[s.pillsRow, !isNT && !isLxx && s.pillsRowRTL]}>
         {words.map((w, i) => {
@@ -1325,8 +1326,8 @@ export default function WordStudyPanel({ selected }: Props) {
           {!defLoading && !def && (
             <Text style={s.defEmpty}>
               {activeKey.strongs
-                ? `No definition found for ${activeKey.strongs}`
-                : [morph?.partOfSpeech, ...(morph?.tags ?? [])].filter(Boolean).concat('No lexicon entry for this word').join(' · ')}
+                ? t('tools.word.noDef', { strongs: activeKey.strongs })
+                : [morph?.partOfSpeech, ...(morph?.tags ?? [])].filter(Boolean).concat(t('tools.word.noLexicon')).join(' · ')}
             </Text>
           )}
 
@@ -1345,8 +1346,8 @@ export default function WordStudyPanel({ selected }: Props) {
                     <TouchableOpacity style={s.allUsesBtn} onPress={() => openConcordance()} activeOpacity={0.7}>
                       <Text style={s.allUsesBtnLabel}>
                         {concordanceResults.length > 0 && concordanceFor === activeKey.strongs
-                          ? `${concordanceResults.length} verse${concordanceResults.length !== 1 ? 's' : ''} · ${concordanceResults.reduce((sum, r) => sum + r.word_count, 0)} matches`
-                          : 'See all uses'} →
+                          ? t(concordanceResults.length !== 1 ? 'tools.word.conc.counts.other' : 'tools.word.conc.counts.one', { n: concordanceResults.length, m: concordanceResults.reduce((sum, r) => sum + r.word_count, 0) })
+                          : t('tools.word.seeAllUsesBtn')} →
                       </Text>
                     </TouchableOpacity>
                   </View>
@@ -1355,7 +1356,7 @@ export default function WordStudyPanel({ selected }: Props) {
                 {/* Gloss in this verse */}
                 {!!gloss && (
                   <View style={s.glossRow}>
-                    <Text style={s.glossLabel}>Use in this verse  </Text>
+                    <Text style={s.glossLabel}>{t('tools.word.useHere')}</Text>
                     <Text style={s.glossValue}>{gloss}</Text>
                   </View>
                 )}
@@ -1385,7 +1386,7 @@ export default function WordStudyPanel({ selected }: Props) {
                         <Text style={s.morphDefText}>{TAG_DEFINITIONS[activeTag]}</Text>
                         {(isNT || isLxx ? GREEK_TAG_EXAMPLES : HEBREW_TAG_EXAMPLES)[activeTag] && (
                           <View style={s.morphDefExampleRow}>
-                            <Text style={s.morphDefExampleLabel}>Example  </Text>
+                            <Text style={s.morphDefExampleLabel}>{t('tools.word.example')}</Text>
                             <Text style={s.morphDefExample}>{(isNT || isLxx ? GREEK_TAG_EXAMPLES : HEBREW_TAG_EXAMPLES)[activeTag]}</Text>
                           </View>
                         )}
@@ -1402,7 +1403,7 @@ export default function WordStudyPanel({ selected }: Props) {
                 {/* KJV usage */}
                 {!!def.kjv_usage && (
                   <View style={s.kjvRow}>
-                    <Text style={s.kjvLabel}>KJV uses  </Text>
+                    <Text style={s.kjvLabel}>{t('tools.word.kjvUses')}</Text>
                     <Text style={s.kjvText}>{def.kjv_usage}</Text>
                   </View>
                 )}
@@ -1437,29 +1438,29 @@ export default function WordStudyPanel({ selected }: Props) {
                           activeOpacity={0.7}
                         >
                           <Ionicons name="arrow-down" size={11} color={colors.accent} />
-                          <Text style={s.jumpBtnLabel}>jump to verse</Text>
+                          <Text style={s.jumpBtnLabel}>{t('tools.word.jump')}</Text>
                         </TouchableOpacity>
                       ) : (
                         <View style={s.jumpBtnMuted}>
-                          <Text style={s.jumpBtnMutedLabel}>not mentioned</Text>
+                          <Text style={s.jumpBtnMutedLabel}>{t('tools.word.notMentioned')}</Text>
                         </View>
                       )}
                     </View>
 
                     {isGreekLex && greekLex === 'abbott' && !useAbbott && (
                       <Text style={s.lexNote}>
-                        {abbott === undefined ? 'Loading Abbott-Smith…'
-                          : abbott === null ? 'Abbott-Smith needs a connection, or install the Lexicons pack from Library → Downloads. Showing Thayer.'
-                          : "No Abbott-Smith entry for this word. Showing Thayer."}
+                        {abbott === undefined ? t('tools.word.asLoading')
+                          : abbott === null ? t('tools.word.asOffline')
+                          : t('tools.word.asNone')}
                       </Text>
                     )}
                     {isGreekLex && greekLex === 'thayer' && useAbbott && (
-                      <Text style={s.lexNote}>No Thayer entry for this word. Showing Abbott-Smith.</Text>
+                      <Text style={s.lexNote}>{t('tools.word.thayerNone')}</Text>
                     )}
 
                     {useAbbott ? (
                       <>
-                        {asCount != null && <Text style={s.lexNote}>{asCount} occurrence{asCount !== 1 ? 's' : ''} in the NT</Text>}
+                        {asCount != null && <Text style={s.lexNote}>{t(asCount !== 1 ? 'tools.word.ntCount.other' : 'tools.word.ntCount.one', { n: asCount })}</Text>}
                         <LexiconMarkup
                           text={asBody}
                           styles={{ body: s.lexiconBody, bold: s.lexBold, link: s.lexLink, current: s.verseHighlight, selected: s.lexLinkSelected }}
@@ -1469,18 +1470,18 @@ export default function WordStudyPanel({ selected }: Props) {
                           firstMatchRef={firstMentionRef}
                         />
                         <View style={s.siSection}>
-                          <Text style={s.siLabel}>Symbols & abbreviations</Text>
+                          <Text style={s.siLabel}>{t('tools.word.symbols')}</Text>
                           {/* Symbol meanings from Abbott-Smith's own preface */}
                           {/^\*\*/.test(asBody) ? (
-                            <Text style={s.lexNote}>** at the start: found in the Apocrypha or later Greek versions, but not in the LXX of the Hebrew canonical books.</Text>
+                            <Text style={s.lexNote}>{t('tools.word.sym.dstar')}</Text>
                           ) : /^\*/.test(asBody) && (
-                            <Text style={s.lexNote}>* at the start: not found in the LXX or other Greek versions of the OT and Apocrypha.</Text>
+                            <Text style={s.lexNote}>{t('tools.word.sym.star')}</Text>
                           )}
                           {/^\**†/.test(asBody) && (
-                            <Text style={s.lexNote}>† at the start: not found in Greek writers of the classical period.</Text>
+                            <Text style={s.lexNote}>{t('tools.word.sym.dagStart')}</Text>
                           )}
                           {/†\s*$/m.test(asBody) && (
-                            <Text style={s.lexNote}>† at the end: all NT occurrences of the word are cited.</Text>
+                            <Text style={s.lexNote}>{t('tools.word.sym.dagEnd')}</Text>
                           )}
                           {asAbbrevs.map(([a, e]) => (
                             <Text key={a} style={s.lexNote}><Text style={s.lexBold}>{a}</Text> = {e}</Text>
@@ -1515,7 +1516,7 @@ export default function WordStudyPanel({ selected }: Props) {
                     {/* Scripture Index */}
                     {scriptureIndex.length > 0 && (
                       <View style={s.siSection}>
-                        <Text style={s.siLabel}>Scripture Index</Text>
+                        <Text style={s.siLabel}>{t('tools.word.scriptureIndex')}</Text>
                         {scriptureIndex.map(({ book, refs }) => (
                           <View key={book} style={s.siBookRow}>
                             <Text style={s.siBookName}>{book}</Text>
@@ -1561,17 +1562,17 @@ export default function WordStudyPanel({ selected }: Props) {
                     {clickedRef && versePreview && (
                       <View style={s.versePreviewCard}>
                         <Text style={s.versePreviewRef}>
-                          {clickedRef.book} {clickedRef.chapter}:{clickedRef.verse}
+                          {t('ref.verse', { book: bookLabel(clickedRef.book), chapter: clickedRef.chapter, verse: clickedRef.verse })}
                         </Text>
                         <Text style={s.versePreviewText}>
-                          {versePreview.loading ? 'Loading…' : versePreview.text}
+                          {versePreview.loading ? t('tools.word.loading') : versePreview.text}
                         </Text>
                         <TouchableOpacity
                           onPress={() => goToVerse(clickedRef)}
                           activeOpacity={0.7}
                           style={s.versePreviewGoBtn}
                         >
-                          <Text style={s.versePreviewGo}>Go to verse →</Text>
+                          <Text style={s.versePreviewGo}>{t('tools.word.goToVerse')}</Text>
                         </TouchableOpacity>
                       </View>
                     )}
