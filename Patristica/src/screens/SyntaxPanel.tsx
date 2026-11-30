@@ -9,7 +9,8 @@ import { normalizeStrongsNumber } from '../db/queries'
 import { useSyntax, hasSyntax, wordVerse, ROLE_LABEL, type Sentence, type SynWord } from '../lib/syntax'
 import { FLASHPOINTS, type Flashpoint } from '../data/syntaxFlashpoints'
 import { TRADITION_COLORS } from '../data/traditionColors'
-import { BOOK_MAP } from '../data/books'
+import { BOOK_MAP, bookLabel } from '../data/books'
+import { t } from '../i18n'
 import type { SelectedVerse } from '../types'
 
 interface Props { selected: SelectedVerse | null }
@@ -72,7 +73,7 @@ export function FlashpointSheet({ fp, onClose }: { fp: Flashpoint | null; onClos
             <TouchableOpacity onPress={onClose}><Ionicons name="close" size={22} color={colors.textMuted} /></TouchableOpacity>
           </View>
           <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 32 }}>
-            <Text style={s.fpRef}>{fp.book} {fp.chapter}:{fp.verse} · {fp.category}</Text>
+            <Text style={s.fpRef}>{t('ref.verse', { book: bookLabel(fp.book), chapter: fp.chapter, verse: fp.verse })} · {fp.category}</Text>
             <Text style={s.body}>{fp.summary}</Text>
             {fp.readings.map((r, i) => (
               <View key={i} style={[s.reading, fp.maculaFollows === i && { borderColor: colors.accent }]}>
@@ -82,22 +83,22 @@ export function FlashpointSheet({ fp, onClose }: { fp: Flashpoint | null; onClos
                 {!!r.traditions && Object.entries(r.traditions).map(([t, txt]) => (
                   <Text key={t} style={s.tradition}><Text style={{ fontWeight: '700' }}>{t[0].toUpperCase() + t.slice(1)}: </Text>{txt}</Text>
                 ))}
-                {!!r.modern && <Text style={s.modern}>Modern: {r.modern}</Text>}
+                {!!r.modern && <Text style={s.modern}>{t('tools.syntax.modern', { text: r.modern })}</Text>}
                 {r.fathers.map((f, j) => (
                   <TouchableOpacity key={j} style={s.father} onPress={() => Linking.openURL(f.url)} activeOpacity={0.8}>
                     <Text style={s.fatherName}>{f.father} · {f.work}, {f.ref} (c. {f.year})</Text>
                     <Text style={s.fatherQuote}>“{f.quote}”</Text>
                   </TouchableOpacity>
                 ))}
-                {!r.fathers.length && <Text style={s.noFathers}>No Father found explicitly taking this reading.</Text>}
+                {!r.fathers.length && <Text style={s.noFathers}>{t('tools.syntax.noFathers')}</Text>}
               </View>
             ))}
             <Text style={s.follows}>
               {fp.maculaFollows == null
-                ? 'The MACULA tree shown here does not decide between these readings.'
-                : `The tree shown here follows reading ${String.fromCharCode(65 + fp.maculaFollows)} (MACULA, Biblica).`}
+                ? t('tools.syntax.undecided')
+                : t('tools.syntax.follows', { reading: String.fromCharCode(65 + fp.maculaFollows) })}
             </Text>
-            {!!fp.sources.length && <Text style={s.sources}>Sources: {fp.sources.join('; ')}</Text>}
+            {!!fp.sources.length && <Text style={s.sources}>{t('tools.syntax.sources', { sources: fp.sources.join('; ') })}</Text>}
           </ScrollView>
         </View>
       </View>
@@ -132,11 +133,11 @@ export default function SyntaxPanel({ selected }: Props) {
     <View style={s.toolbar}>
       <TouchableOpacity style={s.toolBtn} onPress={() => setShowIndex(v => !v)} activeOpacity={0.7}>
         <Ionicons name={showIndex ? 'git-merge-outline' : 'list-outline'} size={16} color={colors.accent} />
-        <Text style={s.link}>{showIndex ? 'Back to clause view' : `Disputed constructions (${FLASHPOINTS.length})`}</Text>
+        <Text style={s.link}>{showIndex ? t('tools.syntax.back') : t('tools.syntax.disputed', { count: FLASHPOINTS.length })}</Text>
       </TouchableOpacity>
       {!showIndex && (
         <View style={s.toggle}>
-          <Text style={s.toggleLabel}>Gloss</Text>
+          <Text style={s.toggleLabel}>{t('tools.syntax.gloss')}</Text>
           <Switch value={gloss} onValueChange={setGloss} />
         </View>
       )}
@@ -151,7 +152,7 @@ export default function SyntaxPanel({ selected }: Props) {
         <ScrollView contentContainerStyle={{ paddingBottom: 32 }}>
           {Object.entries(byBook).map(([book, list]) => (
             <View key={book}>
-              <Text style={s.indexBook}>{book} · {list.length}</Text>
+              <Text style={s.indexBook}>{bookLabel(book)} · {list.length}</Text>
               {list.map(f => (
                 <TouchableOpacity key={f.id} style={s.indexRow} activeOpacity={0.7}
                   onPress={() => { setSelected({ book: f.book, chapter: f.chapter, verse: f.verse }); setShowIndex(false); setOpenFp(f) }}>
@@ -171,7 +172,7 @@ export default function SyntaxPanel({ selected }: Props) {
     return (
       <View style={{ flex: 1 }}>
         {header}
-        <View style={s.center}><Text style={s.muted}>Select a verse to see its sentence structure.</Text></View>
+        <View style={s.center}><Text style={s.muted}>{t('tools.syntax.select')}</Text></View>
       </View>
     )
   }
@@ -179,7 +180,7 @@ export default function SyntaxPanel({ selected }: Props) {
     return (
       <View style={{ flex: 1 }}>
         {header}
-        <View style={s.center}><Text style={s.muted}>No syntax tree for {selected.book} — MACULA covers the Hebrew OT and Greek NT only.</Text></View>
+        <View style={s.center}><Text style={s.muted}>{t('tools.syntax.noTree', { book: bookLabel(selected.book) })}</Text></View>
       </View>
     )
   }
@@ -206,20 +207,20 @@ export default function SyntaxPanel({ selected }: Props) {
       {sentences === null ? (
         <View style={s.center}><ActivityIndicator color={colors.accent} /></View>
       ) : !sentences.length ? (
-        <View style={s.center}><Text style={s.muted}>Couldn't load the tree for this verse (offline? install the Clause View pack in Library).</Text></View>
+        <View style={s.center}><Text style={s.muted}>{t('tools.syntax.loadFail')}</Text></View>
       ) : (
         <ScrollView contentContainerStyle={{ padding: 12, paddingBottom: 40 }}>
           {verseFps.map(f => (
             <TouchableOpacity key={f.id} style={s.fpBanner} onPress={() => setOpenFp(f)} activeOpacity={0.8}>
               <Ionicons name="warning-outline" size={16} color={colors.bgPrimary} />
-              <Text style={s.fpBannerText} numberOfLines={2}>Disputed construction: {f.title}</Text>
+              <Text style={s.fpBannerText} numberOfLines={2}>{t('tools.syntax.banner', { title: f.title })}</Text>
               <Ionicons name="chevron-forward" size={16} color={colors.bgPrimary} />
             </TouchableOpacity>
           ))}
           {sentences.map(sen => (
             <View key={sen.id} style={s.sentence}>
               <Text style={s.span}>
-                {selected.book} {sen.startCh}:{sen.startV}{sen.endCh !== sen.startCh ? `–${sen.endCh}:${sen.endV}` : sen.endV !== sen.startV ? `–${sen.endV}` : ''}
+                {bookLabel(selected.book)} {sen.startCh}:{sen.startV}{sen.endCh !== sen.startCh ? `–${sen.endCh}:${sen.endV}` : sen.endV !== sen.startV ? `–${sen.endV}` : ''}
               </Text>
               {sen.rows.map(([depth, role, words], i) => {
                 const flagged = words.some(w => fpIdx.has(w[0]))
@@ -242,8 +243,8 @@ export default function SyntaxPanel({ selected }: Props) {
               })}
             </View>
           ))}
-          <Text style={s.hint}>Tap a highlighted word for its word study. ⚠ marks a construction that can be read more than one way.</Text>
-          <Text style={s.credit}>Syntax trees: MACULA {hebrew ? 'Hebrew (WLC)' : 'Greek (SBLGNT)'}, © Biblica, CC BY 4.0.</Text>
+          <Text style={s.hint}>{t('tools.syntax.hint')}</Text>
+          <Text style={s.credit}>{t('tools.syntax.credit', { source: hebrew ? 'Hebrew (WLC)' : 'Greek (SBLGNT)' })}</Text>
         </ScrollView>
       )}
       <FlashpointSheet fp={openFp} onClose={() => setOpenFp(null)} />

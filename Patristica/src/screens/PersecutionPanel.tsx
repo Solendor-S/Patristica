@@ -5,6 +5,8 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 type Era = 'Pre-Nicene' | 'Nicene Era' | 'Post-Nicene'
 
@@ -22,6 +24,12 @@ const BADGE_COLOR: Record<Era, { bg: string; text: string }> = {
   'Pre-Nicene':  { bg: 'rgba(196,90,90,0.18)',   text: '#c45a5a' },
   'Nicene Era':  { bg: 'rgba(196,136,90,0.18)',  text: '#c4885a' },
   'Post-Nicene': { bg: 'rgba(107,101,96,0.25)',  text: '#b0a898' },
+}
+
+const ERA_KEY: Record<Era, TKey> = {
+  'Pre-Nicene': 'history.persecution.era.pre',
+  'Nicene Era': 'history.persecution.era.nicene',
+  'Post-Nicene': 'history.persecution.era.post',
 }
 
 export const PERSECUTIONS: Persecution[] = [
@@ -136,22 +144,22 @@ function PersecutionCard({ persecution }: { persecution: Persecution }) {
       </View>
       <View style={s.meta}>
         <View style={[s.badge, { backgroundColor: badge.bg }]}>
-          <Text style={[s.badgeText, { color: badge.text }]}>{persecution.era}</Text>
+          <Text style={[s.badgeText, { color: badge.text }]}>{t(ERA_KEY[persecution.era])}</Text>
         </View>
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Persecution</Text>
+        <Text style={s.infoLabel}>{t('history.persecution.label')}</Text>
         <Text style={s.infoText}>{persecution.description}</Text>
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Key texts written during this period</Text>
+        <Text style={s.infoLabel}>{t('history.persecution.keyTexts')}</Text>
         <Text style={s.infoText}>{persecution.keyTexts}</Text>
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Significance</Text>
+        <Text style={s.infoLabel}>{t('history.persecution.significance')}</Text>
         <Text style={s.infoText}>{persecution.significance}</Text>
       </View>
     </View>
@@ -182,7 +190,7 @@ export default function PersecutionPanel() {
         <Ionicons name="search" size={16} color={colors.textMuted} style={s.searchIcon} />
         <TextInput
           style={s.searchInput}
-          placeholder="Filter persecutions…"
+          placeholder={t('history.persecution.filter')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -205,7 +213,7 @@ export default function PersecutionPanel() {
         renderItem={({ item }) => <PersecutionCard persecution={item} />}
         ListEmptyComponent={
           <View style={s.empty}>
-            <Text style={s.emptyText}>No persecutions match "{query}"</Text>
+            <Text style={s.emptyText}>{t('history.persecution.noMatch', { query })}</Text>
           </View>
         }
       />

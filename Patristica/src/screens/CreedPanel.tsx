@@ -5,8 +5,17 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 type CreedType = 'Trinitarian' | 'Christological' | 'Soteriological'
+
+// type stays the data value (badge colour, search); only the shown label is translated
+const TYPE_KEY: Record<CreedType, TKey> = {
+  Trinitarian: 'history.creeds.type.trinitarian',
+  Christological: 'history.creeds.type.christological',
+  Soteriological: 'history.creeds.type.soteriological',
+}
 
 interface Creed {
   yearNum: number
@@ -328,31 +337,31 @@ function CreedCard({
 
       <View style={s.meta}>
         <View style={[s.badge, { backgroundColor: badge.bg }]}>
-          <Text style={[s.badgeText, { color: badge.text }]}>{creed.type}</Text>
+          <Text style={[s.badgeText, { color: badge.text }]}>{t(TYPE_KEY[creed.type])}</Text>
         </View>
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Issued by</Text>
+        <Text style={s.infoLabel}>{t('history.creeds.issuedBy')}</Text>
         {renderWithLinks(creed.council, s.infoText, colors.accent, onHeresyPress, onCouncilPress)}
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Heresy addressed</Text>
+        <Text style={s.infoLabel}>{t('history.creeds.heresy')}</Text>
         {renderWithLinks(creed.heresyAddressed, s.infoText, colors.accent, onHeresyPress, onCouncilPress)}
       </View>
 
       {expanded && (
         <>
           <View style={s.infoBox}>
-            <Text style={s.infoLabel}>Creed text</Text>
+            <Text style={s.infoLabel}>{t('history.creeds.text')}</Text>
             <ScrollView style={s.creedScroll} nestedScrollEnabled>
               <Text style={s.creedText}>{creed.fullText}</Text>
             </ScrollView>
           </View>
 
           <View style={s.infoBox}>
-            <Text style={s.infoLabel}>Historical context</Text>
+            <Text style={s.infoLabel}>{t('history.creeds.context')}</Text>
             <Text style={s.infoText}>{creed.historicalNotes}</Text>
           </View>
         </>
@@ -364,7 +373,7 @@ function CreedCard({
           size={14}
           color={colors.accent}
         />
-        <Text style={s.expandLabel}>{expanded ? 'Hide creed' : 'Show creed text'}</Text>
+        <Text style={s.expandLabel}>{expanded ? t('history.creeds.hide') : t('history.creeds.show')}</Text>
       </TouchableOpacity>
     </View>
   )
@@ -411,7 +420,7 @@ export default function CreedPanel({ jumpTo, onHeresyPress, onCouncilPress }: {
         <Ionicons name="search" size={16} color={colors.textMuted} style={s.searchIcon} />
         <TextInput
           style={s.searchInput}
-          placeholder="Filter creeds…"
+          placeholder={t('history.creeds.filter')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -448,7 +457,7 @@ export default function CreedPanel({ jumpTo, onHeresyPress, onCouncilPress }: {
         )}
         ListEmptyComponent={
           <View style={s.empty}>
-            <Text style={s.emptyText}>No creeds match "{query}"</Text>
+            <Text style={s.emptyText}>{t('history.creeds.noMatch', { query })}</Text>
           </View>
         }
       />

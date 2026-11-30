@@ -5,6 +5,8 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 type CouncilType = 'Ecumenical' | 'Regional' | 'Local' | 'Disputed'
 
@@ -23,6 +25,14 @@ const BADGE_COLOR: Record<CouncilType, { bg: string; text: string }> = {
   Regional:   { bg: 'rgba(122,159,212,0.18)', text: '#7a9fd4' },
   Local:      { bg: 'rgba(107,101,96,0.25)', text: '#b0a898' },
   Disputed:   { bg: 'rgba(180,130,80,0.18)', text: '#b48250' },
+}
+
+// type stays the data value (badge colour, search); only the shown label is translated
+const TYPE_KEY: Record<CouncilType, TKey> = {
+  Ecumenical: 'history.councils.type.ecumenical',
+  Regional: 'history.councils.type.regional',
+  Local: 'history.councils.type.local',
+  Disputed: 'history.councils.type.disputed',
 }
 
 export const COUNCILS: Council[] = [
@@ -220,17 +230,17 @@ function CouncilCard({ council, onCreedPress, onHeresyPress }: {
     <View style={s.card}>
       <View style={s.cardTop}>
         <Text style={s.cardName}>{council.name}</Text>
-        <Text style={s.cardYear}>{council.year} AD</Text>
+        <Text style={s.cardYear}>{t('history.timeline.yearAD', { year: council.year })}</Text>
       </View>
       <View style={s.meta}>
         <View style={[s.badge, { backgroundColor: badge.bg }]}>
-          <Text style={[s.badgeText, { color: badge.text }]}>{council.type}</Text>
+          <Text style={[s.badgeText, { color: badge.text }]}>{t(TYPE_KEY[council.type])}</Text>
         </View>
         <Text style={s.location}>{council.location}</Text>
       </View>
       {!!council.notes && (
         <View style={s.infoBox}>
-          <Text style={s.infoLabel}>Context</Text>
+          <Text style={s.infoLabel}>{t('history.councils.context')}</Text>
           <Text style={s.infoText}>{council.notes}</Text>
         </View>
       )}
@@ -271,7 +281,7 @@ export default function CouncilsPanel({ onCreedPress, onHeresyPress, jumpTo }: {
         <Ionicons name="search" size={16} color={colors.textMuted} style={s.searchIcon} />
         <TextInput
           style={s.searchInput}
-          placeholder="Filter councils…"
+          placeholder={t('history.councils.filter')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -299,7 +309,7 @@ export default function CouncilsPanel({ onCreedPress, onHeresyPress, jumpTo }: {
         renderItem={({ item }) => <CouncilCard council={item} onCreedPress={onCreedPress} onHeresyPress={onHeresyPress} />}
         ListEmptyComponent={
           <View style={s.empty}>
-            <Text style={s.emptyText}>No councils match "{query}"</Text>
+            <Text style={s.emptyText}>{t('history.councils.noMatch', { query })}</Text>
           </View>
         }
       />

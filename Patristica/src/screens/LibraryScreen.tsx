@@ -27,8 +27,10 @@ type NavProp = BottomTabNavigationProp<RootTabParamList, 'Library'>
 type LibraryTab = 'bookmarks' | 'highlights' | 'notes' | 'history' | 'downloads' | 'plans'
 
 import { HIGHLIGHT_COLORS, getHighlightBg, getSwatchColor } from '../theme/highlightColors'
-import { EARLY_TEXT_MAP, APOCRYPHA_BOOK_MAP } from '../data/books'
+import { EARLY_TEXT_MAP, APOCRYPHA_BOOK_MAP, bookLabel } from '../data/books'
 import { formatDate, formatRelative } from '../utils/formatDate'
+import { t, dateLocale } from '../i18n'
+import type { TKey } from '../i18n'
 
 function navigateToReader(
   navigation: NavProp,
@@ -59,10 +61,10 @@ function BookmarksTab() {
   useFocusEffect(useCallback(() => { getBookmarks(db).then(setBookmarks) }, [db]))
 
   const handleDelete = (b: Bookmark) => {
-    Alert.alert('Remove bookmark', `Remove ${b.book} ${b.chapter}:${b.verse}?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('library.bookmarks.removeTitle'), t('library.bookmarks.removeMsg', { ref: t('ref.verse', { book: bookLabel(b.book), chapter: b.chapter, verse: b.verse }) }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Remove', style: 'destructive',
+        text: t('common.remove'), style: 'destructive',
         onPress: async () => {
           await removeBookmark(db, b.book, b.chapter, b.verse)
           setBookmarks(prev => prev.filter(x => !(x.book === b.book && x.chapter === b.chapter && x.verse === b.verse)))
@@ -120,8 +122,8 @@ function BookmarksTab() {
       <View style={s.emptyContainer}>
         <View style={s.empty}>
           <Ionicons name="bookmark-outline" size={48} color={colors.border} />
-          <Text style={s.emptyTitle}>No bookmarks yet</Text>
-          <Text style={s.emptyText}>Tap a verse in the reader then press Bookmark</Text>
+          <Text style={s.emptyTitle}>{t('library.bookmarks.emptyTitle')}</Text>
+          <Text style={s.emptyText}>{t('library.bookmarks.emptyText')}</Text>
         </View>
       </View>
     )
@@ -148,7 +150,7 @@ function BookmarksTab() {
           >
             <Ionicons name="bookmark" size={18} color={colors.accent} style={s.rowIcon} />
             <View style={s.rowBody}>
-              <Text style={s.rowRef}>{item.book} {item.chapter}:{item.verse}</Text>
+              <Text style={s.rowRef}>{t('ref.verse', { book: bookLabel(item.book), chapter: item.chapter, verse: item.verse })}</Text>
               <Text style={s.rowDate}>{formatDate(item.createdAt)}</Text>
             </View>
           </TouchableOpacity>
@@ -173,10 +175,10 @@ function HighlightsTab() {
   useFocusEffect(useCallback(() => { getAllHighlights(db).then(setHighlights) }, [db]))
 
   const handleDelete = (h: Highlight) => {
-    Alert.alert('Remove highlight', `Remove highlight from ${h.book} ${h.chapter}:${h.verse}?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('library.highlights.removeTitle'), t('library.highlights.removeMsg', { ref: t('ref.verse', { book: bookLabel(h.book), chapter: h.chapter, verse: h.verse }) }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Remove', style: 'destructive',
+        text: t('common.remove'), style: 'destructive',
         onPress: async () => {
           await removeHighlight(db, h.book, h.chapter, h.verse)
           setHighlights(prev => prev.filter(x => !(x.book === h.book && x.chapter === h.chapter && x.verse === h.verse)))
@@ -200,7 +202,7 @@ function HighlightsTab() {
         >
           <View style={[s.colorDot, { backgroundColor: getSwatchColor(item.color, colors.accent) }]} />
           <View style={s.rowBody}>
-            <Text style={s.rowRef}>{item.book} {item.chapter}:{item.verse}</Text>
+            <Text style={s.rowRef}>{t('ref.verse', { book: bookLabel(item.book), chapter: item.chapter, verse: item.verse })}</Text>
             <Text style={s.rowDate}>{formatDate(item.createdAt)}</Text>
           </View>
           <TouchableOpacity onPress={() => handleDelete(item)} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
@@ -211,8 +213,8 @@ function HighlightsTab() {
       ListEmptyComponent={
         <View style={s.empty}>
           <Ionicons name="color-fill-outline" size={48} color={colors.border} />
-          <Text style={s.emptyTitle}>No highlights yet</Text>
-          <Text style={s.emptyText}>Tap a verse in the reader then press Highlight</Text>
+          <Text style={s.emptyTitle}>{t('library.highlights.emptyTitle')}</Text>
+          <Text style={s.emptyText}>{t('library.highlights.emptyText')}</Text>
         </View>
       }
     />
@@ -235,10 +237,10 @@ function NotesTab() {
   const noteKey = (n: NoteWithVerse) => `${n.book}-${n.chapter}-${n.verse}`
 
   const handleDelete = (n: NoteWithVerse) => {
-    Alert.alert('Delete note', `Delete note for ${n.book} ${n.chapter}:${n.verse}?`, [
-      { text: 'Cancel', style: 'cancel' },
+    Alert.alert(t('library.notes.deleteTitle'), t('library.notes.deleteMsg', { ref: t('ref.verse', { book: bookLabel(n.book), chapter: n.chapter, verse: n.verse }) }), [
+      { text: t('common.cancel'), style: 'cancel' },
       {
-        text: 'Delete', style: 'destructive',
+        text: t('common.delete'), style: 'destructive',
         onPress: async () => {
           await deleteNote(db, n.book, n.chapter, n.verse)
           setNotes(prev => prev.filter(x => noteKey(x) !== noteKey(n)))
@@ -262,7 +264,7 @@ function NotesTab() {
           <View style={s.noteCard}>
             <View style={s.noteHeader}>
               <TouchableOpacity onPress={() => handleNavigate(item)} activeOpacity={0.7}>
-                <Text style={s.rowRef}>{item.book} {item.chapter}:{item.verse}</Text>
+                <Text style={s.rowRef}>{t('ref.verse', { book: bookLabel(item.book), chapter: item.chapter, verse: item.verse })}</Text>
               </TouchableOpacity>
               <View style={s.noteHeaderRight}>
                 <Text style={s.rowDate}>{formatDate(item.updatedAt)}</Text>
@@ -277,13 +279,13 @@ function NotesTab() {
             <Text style={s.noteText} numberOfLines={isExpanded ? undefined : 4}>{item.noteText}</Text>
             {longNote && (
               <TouchableOpacity onPress={() => setExpanded(p => p === key ? null : key)} activeOpacity={0.7} style={s.expandBtn}>
-                <Text style={s.expandLabel}>{isExpanded ? 'Show less' : 'Show more'}</Text>
+                <Text style={s.expandLabel}>{isExpanded ? t('library.notes.showLess') : t('library.notes.showMore')}</Text>
                 <Ionicons name={isExpanded ? 'chevron-up' : 'chevron-down'} size={13} color={colors.accent} />
               </TouchableOpacity>
             )}
             <TouchableOpacity onPress={() => handleNavigate(item)} activeOpacity={0.7} style={s.goBtn}>
               <Ionicons name="arrow-forward" size={13} color={colors.accent} />
-              <Text style={s.goLabel}>Go to verse</Text>
+              <Text style={s.goLabel}>{t('library.notes.goToVerse')}</Text>
             </TouchableOpacity>
           </View>
         )
@@ -291,8 +293,8 @@ function NotesTab() {
       ListEmptyComponent={
         <View style={s.empty}>
           <Ionicons name="pencil-outline" size={48} color={colors.border} />
-          <Text style={s.emptyTitle}>No notes yet</Text>
-          <Text style={s.emptyText}>Tap a verse in the reader, go to the Study tab, then open Notes</Text>
+          <Text style={s.emptyTitle}>{t('library.notes.emptyTitle')}</Text>
+          <Text style={s.emptyText}>{t('library.notes.emptyText')}</Text>
         </View>
       }
     />
@@ -313,9 +315,9 @@ function HistoryTab() {
   const handleNavigate = (e: HistoryEntry) => navigateToReader(navigation, e.book, e.chapter)
 
   const handleClear = () => {
-    Alert.alert('Clear history', 'Remove all reading history?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Clear', style: 'destructive', onPress: async () => { await clearHistory(db); setEntries([]) } },
+    Alert.alert(t('library.history.clear'), t('library.history.clearMsg'), [
+      { text: t('common.cancel'), style: 'cancel' },
+      { text: t('library.history.clearBtn'), style: 'destructive', onPress: async () => { await clearHistory(db); setEntries([]) } },
     ])
   }
 
@@ -327,7 +329,7 @@ function HistoryTab() {
       ListHeaderComponent={entries.length > 0 ? (
         <TouchableOpacity onPress={handleClear} style={s.histClearRow} activeOpacity={0.7}>
           <Ionicons name="trash-outline" size={16} color={colors.textMuted} />
-          <Text style={s.histClearLabel}>Clear history</Text>
+          <Text style={s.histClearLabel}>{t('library.history.clear')}</Text>
         </TouchableOpacity>
       ) : null}
       renderItem={({ item, index }) => {
@@ -338,7 +340,7 @@ function HistoryTab() {
           <>
             {thisDay !== prevDay && (
               <Text style={s.histDayHeader}>
-                {new Date(item.visitedAt).toLocaleDateString('en-AU', {
+                {new Date(item.visitedAt).toLocaleDateString(dateLocale(), {
                   weekday: 'long', day: 'numeric', month: 'long',
                 })}
               </Text>
@@ -348,7 +350,7 @@ function HistoryTab() {
                 <Ionicons name="book-outline" size={18} color={colors.accent} />
               </View>
               <View style={s.rowBody}>
-                <Text style={s.rowRef}>{item.book} {item.chapter}</Text>
+                <Text style={s.rowRef}>{t('ref.chapter', { book: bookLabel(item.book), chapter: item.chapter })}</Text>
               </View>
               <Text style={s.rowDate}>{formatRelative(item.visitedAt)}</Text>
               <Ionicons name="chevron-forward" size={16} color={colors.textMuted} style={{ marginLeft: 4 }} />
@@ -359,8 +361,8 @@ function HistoryTab() {
       ListEmptyComponent={
         <View style={s.empty}>
           <Ionicons name="time-outline" size={48} color={colors.border} />
-          <Text style={s.emptyTitle}>No history yet</Text>
-          <Text style={s.emptyText}>Chapters you read will appear here</Text>
+          <Text style={s.emptyTitle}>{t('library.history.emptyTitle')}</Text>
+          <Text style={s.emptyText}>{t('library.history.emptyText')}</Text>
         </View>
       }
     />
@@ -369,14 +371,14 @@ function HistoryTab() {
 
 // ── Sub-tab: Downloads ────────────────────────────────────
 
-const PACK_TYPE_LABEL: Record<string, string> = {
-  commentary:     'Commentary',
-  lexicon:        'Reference',
-  translation:    'Translations',
-  greek_source:   'Greek NT Sources',
-  hebrew_source:  'Hebrew OT Sources',
-  apocrypha:      'Apocrypha',
-  early_text:     'Early Christian Texts',
+const PACK_TYPE_KEY: Record<string, TKey> = {
+  commentary:     'library.pack.commentary',
+  lexicon:        'library.pack.lexicon',
+  translation:    'library.pack.translation',
+  greek_source:   'library.pack.greek_source',
+  hebrew_source:  'library.pack.hebrew_source',
+  apocrypha:      'library.pack.apocrypha',
+  early_text:     'library.pack.early_text',
 }
 
 function PackRow({ pack, isInstalled: packInstalled, colors, downloading, download, uninstall, hasUpdate }: {
@@ -396,7 +398,7 @@ function PackRow({ pack, isInstalled: packInstalled, colors, downloading, downlo
       <View style={{ flex: 1 }}>
         <Text style={dl.packName}>{pack.name}</Text>
         <Text style={{ fontSize: 11, color: isLoading ? colors.accent : colors.textMuted, marginTop: 2 }}>
-          {isLoading ? `Downloading… ${Math.round(progress * 100)}%` : sizeLabel}
+          {isLoading ? t('library.downloading', { pct: Math.round(progress * 100) }) : sizeLabel}
         </Text>
       </View>
       {isLoading && <ActivityIndicator size="small" color={colors.accent} />}
@@ -405,22 +407,22 @@ function PackRow({ pack, isInstalled: packInstalled, colors, downloading, downlo
           {hasUpdate(pack.slug) && (
             <TouchableOpacity style={dl.updateBtn} onPress={() => download(pack.slug)} activeOpacity={0.7}>
               <Ionicons name="arrow-up-circle-outline" size={14} color="#fff" />
-              <Text style={dl.updateLabel}>Update</Text>
+              <Text style={dl.updateLabel}>{t('library.update')}</Text>
             </TouchableOpacity>
           )}
           <TouchableOpacity
             style={dl.uninstallBtn}
             onPress={() => Alert.alert(
-              'Remove pack',
-              `Remove "${pack.name}"? You can re-download it anytime.`,
+              t('library.removePackTitle'),
+              t('library.removePackMsg', { name: pack.name }),
               [
-                { text: 'Cancel', style: 'cancel' },
-                { text: 'Remove', style: 'destructive', onPress: () => uninstall(pack.slug) },
+                { text: t('common.cancel'), style: 'cancel' },
+                { text: t('common.remove'), style: 'destructive', onPress: () => uninstall(pack.slug) },
               ]
             )}
             activeOpacity={0.7}
           >
-            <Text style={dl.uninstallLabel}>Remove</Text>
+            <Text style={dl.uninstallLabel}>{t('common.remove')}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -445,7 +447,7 @@ function DownloadsTab() {
   // All packs grouped in manifest order — installed and available mixed per group
   const sections = useMemo(() => {
     const grouped = allPacks.reduce<Record<string, PackMeta[]>>((acc, p) => {
-      const key = PACK_TYPE_LABEL[p.type] ?? p.type
+      const key = p.type
       ;(acc[key] ??= []).push(p)
       return acc
     }, {})
@@ -458,7 +460,7 @@ function DownloadsTab() {
     return (
       <View style={[s.content, { alignItems: 'center', justifyContent: 'center' }]}>
         <ActivityIndicator color={colors.accent} />
-        <Text style={{ color: colors.textMuted, marginTop: 8, fontSize: 13 }}>Loading pack catalog…</Text>
+        <Text style={{ color: colors.textMuted, marginTop: 8, fontSize: 13 }}>{t('library.loadingCatalog')}</Text>
       </View>
     )
   }
@@ -468,7 +470,7 @@ function DownloadsTab() {
       {/* Global action bar */}
       <View style={dl.sectionHeader}>
         {installedPacks.length > 0 ? (
-          <Text style={[dl.sectionMeta, { flex: 1 }]}>{installedPacks.length} packs · {totalInstalledMB.toFixed(1)} MB</Text>
+          <Text style={[dl.sectionMeta, { flex: 1 }]}>{t('library.packsSummary', { count: installedPacks.length, mb: totalInstalledMB.toFixed(1) })}</Text>
         ) : (
           <View style={{ flex: 1 }} />
         )}
@@ -479,7 +481,7 @@ function DownloadsTab() {
             activeOpacity={0.7}
           >
             <Ionicons name="trash-outline" size={12} color={colors.accent} />
-            <Text style={dl.downloadAllLabel}>Remove All</Text>
+            <Text style={dl.downloadAllLabel}>{t('library.removeAll')}</Text>
           </TouchableOpacity>
         )}
         {uninstalledPacks.length > 0 && (
@@ -489,7 +491,7 @@ function DownloadsTab() {
             activeOpacity={0.7}
           >
             <Ionicons name="cloud-download-outline" size={12} color={colors.accent} />
-            <Text style={dl.downloadAllLabel}>Download All</Text>
+            <Text style={dl.downloadAllLabel}>{t('library.downloadAll')}</Text>
           </TouchableOpacity>
         )}
       </View>
@@ -501,7 +503,7 @@ function DownloadsTab() {
         return (
           <View key={title}>
             <View style={dl.sectionHeader}>
-              <Text style={[dl.sectionTitle, { flex: 1 }]}>{title.toUpperCase()}</Text>
+              <Text style={[dl.sectionTitle, { flex: 1 }]}>{(PACK_TYPE_KEY[title] ? t(PACK_TYPE_KEY[title]) : title).toUpperCase()}</Text>
               {groupInstalled.length > 0 && (
                 <TouchableOpacity
                   style={dl.removeAllBtn}
@@ -509,7 +511,7 @@ function DownloadsTab() {
                   activeOpacity={0.7}
                 >
                   <Ionicons name="trash-outline" size={12} color={colors.accent} />
-                  <Text style={dl.downloadAllLabel}>Remove</Text>
+                  <Text style={dl.downloadAllLabel}>{t('common.remove')}</Text>
                 </TouchableOpacity>
               )}
               {groupAvailable.length > 0 && (
@@ -519,7 +521,7 @@ function DownloadsTab() {
                   activeOpacity={0.7}
                 >
                   <Ionicons name="cloud-download-outline" size={12} color={colors.accent} />
-                  <Text style={dl.downloadAllLabel}>All</Text>
+                  <Text style={dl.downloadAllLabel}>{t('library.groupAll')}</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -532,7 +534,7 @@ function DownloadsTab() {
 
       {installedPacks.length === allPacks.length && (
         <View style={{ alignItems: 'center', paddingVertical: 32 }}>
-          <Text style={{ color: colors.textMuted, fontSize: 13 }}>All packs installed</Text>
+          <Text style={{ color: colors.textMuted, fontSize: 13 }}>{t('library.allInstalled')}</Text>
         </View>
       )}
     </ScrollView>
@@ -558,13 +560,13 @@ const dl = StyleSheet.create({
 
 // ── Main screen ───────────────────────────────────────────
 
-const TABS: { key: LibraryTab; label: string }[] = [
-  { key: 'plans', label: 'Plans' },
-  { key: 'bookmarks', label: 'Bookmarks' },
-  { key: 'highlights', label: 'Highlights' },
-  { key: 'notes', label: 'Notes' },
-  { key: 'history', label: 'History' },
-  { key: 'downloads', label: 'Downloads' },
+const TABS: { key: LibraryTab; label: TKey }[] = [
+  { key: 'plans', label: 'library.tab.plans' },
+  { key: 'bookmarks', label: 'library.tab.bookmarks' },
+  { key: 'highlights', label: 'library.tab.highlights' },
+  { key: 'notes', label: 'library.tab.notes' },
+  { key: 'history', label: 'library.tab.history' },
+  { key: 'downloads', label: 'library.tab.downloads' },
 ]
 
 export default function LibraryScreen() {
@@ -575,7 +577,7 @@ export default function LibraryScreen() {
   return (
     <View style={s.container}>
       <View style={s.header}>
-        <Text style={s.headerTitle}>Library</Text>
+        <Text style={s.headerTitle}>{t('library.title')}</Text>
       </View>
 
       {/* Sub-tabs */}
@@ -586,14 +588,14 @@ export default function LibraryScreen() {
         contentContainerStyle={{ flexDirection: 'row' }}
         alwaysBounceVertical={false}
       >
-        {TABS.map(t => (
+        {TABS.map(tab => (
           <TouchableOpacity
-            key={t.key}
-            style={[s.tab, activeTab === t.key && s.tabActive]}
-            onPress={() => setActiveTab(t.key)}
+            key={tab.key}
+            style={[s.tab, activeTab === tab.key && s.tabActive]}
+            onPress={() => setActiveTab(tab.key)}
             activeOpacity={0.7}
           >
-            <Text style={[s.tabLabel, activeTab === t.key && s.tabLabelActive]}>{t.label}</Text>
+            <Text style={[s.tabLabel, activeTab === tab.key && s.tabLabelActive]}>{t(tab.label)}</Text>
           </TouchableOpacity>
         ))}
       </ScrollView>

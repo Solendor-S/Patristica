@@ -8,6 +8,9 @@ import { useSelectedVerse } from '../context/SelectedVerseContext'
 import { useTheme } from '../context/ThemeContext'
 import { AQUINAS_PHILOSOPHY } from '../data/aquinasPhilosophy'
 import type { PhilosophySection } from '../data/aquinasPhilosophy'
+import { AQUINAS_PHILOSOPHY_JA } from '../data/aquinasPhilosophy.ja'
+import { bookLabel } from '../data/books'
+import { getLang, t } from '../i18n'
 import { parseVerseRefs } from './DoctrinePanel'
 import type { TextSegment } from './DoctrinePanel'
 import { ScripturePreviewModal } from './ScripturePreviewModal'
@@ -26,6 +29,10 @@ export default function AquinasPhilosophyView() {
   const { setSelected } = useSelectedVerse()
   const [section, setSection] = useState<PhilosophySection | null>(null)
   const [preview, setPreview] = useState<Ref | null>(null)
+  // Japanese sections overlay the English by id; a missing one stays English.
+  const sections = useMemo(() => getLang() === 'ja'
+    ? AQUINAS_PHILOSOPHY.map(s => ({ ...s, ...AQUINAS_PHILOSOPHY_JA[s.id] }))
+    : AQUINAS_PHILOSOPHY, [])
 
   const onNavigate = useCallback((book: string, chapter: number, verse: number) => {
     setPreview(null)
@@ -47,7 +54,8 @@ export default function AquinasPhilosophyView() {
         seg.type === 'text' ? seg.content : (
           <Text key={i} style={styles.ref}
             onPress={() => setPreview({ book: seg.book, chapter: seg.chapter, verse: seg.verse })}>
-            {seg.raw}
+            {/* Refs stay as English "Book C:V" in every language so they parse; show the local book name. */}
+            {seg.raw.replace(seg.book, bookLabel(seg.book))}
           </Text>
         ))}
     </Text>
@@ -56,11 +64,8 @@ export default function AquinasPhilosophyView() {
   if (!section || !parsed) {
     return (
       <ScrollView contentContainerStyle={styles.list}>
-        <Text style={styles.intro}>
-          A primer on Thomistic metaphysics — the grammar behind the Church’s language about God,
-          creation and the soul. Read in order; each section builds on the last.
-        </Text>
-        {AQUINAS_PHILOSOPHY.map((s, i) => (
+        <Text style={styles.intro}>{t('tools.aq.phil.intro')}</Text>
+        {sections.map((s, i) => (
           <TouchableOpacity key={s.id} style={styles.row} onPress={() => setSection(s)} activeOpacity={0.7}>
             <Text style={styles.rowNum}>{i + 1}</Text>
             <View style={{ flex: 1 }}>
@@ -74,8 +79,8 @@ export default function AquinasPhilosophyView() {
     )
   }
 
-  const idx = AQUINAS_PHILOSOPHY.indexOf(section)
-  const next = AQUINAS_PHILOSOPHY[idx + 1]
+  const idx = sections.indexOf(section)
+  const next = sections[idx + 1]
   return (
     <View style={{ flex: 1 }}>
       <View style={styles.crumb}>
@@ -88,12 +93,12 @@ export default function AquinasPhilosophyView() {
         <Text style={styles.title}>{section.title}</Text>
         {parsed.paragraphs.map((p, i) => <View key={i}>{linked(p, styles.para)}</View>)}
         <View style={styles.scriptureBox}>
-          <Text style={styles.scriptureLabel}>Where Scripture shows it</Text>
+          <Text style={styles.scriptureLabel}>{t('tools.aq.phil.scripture')}</Text>
           {parsed.scripture.map((s, i) => <View key={i}>{linked(s, styles.scriptureItem)}</View>)}
         </View>
         {next && (
           <TouchableOpacity style={styles.nextBtn} onPress={() => setSection(next)} activeOpacity={0.7}>
-            <Text style={styles.nextText}>Next: {next.title}</Text>
+            <Text style={styles.nextText}>{t('tools.aq.phil.next', { title: next.title })}</Text>
             <Ionicons name="arrow-forward" size={14} color={colors.accent} />
           </TouchableOpacity>
         )}

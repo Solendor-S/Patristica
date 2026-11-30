@@ -111,6 +111,10 @@ export const TRANSLATION_PACK_SLUG: Record<string, string> = {
   PES:   'pes',
   OPCB:  'pesopcb',
   TGK:   'tgk',
+  KOUGO: 'kougo',
+  CUVS:  'cuvs',
+  CUVT:  'cuvt',
+  KRV:   'krv',
   BSB:   'bsb',
   E_LXX: 'elxx',
   A_LXX: 'elxx',
@@ -719,6 +723,20 @@ export async function setRedLetterOn(db: SQLiteDatabase, on: boolean): Promise<v
   await db.runAsync(
     "INSERT OR REPLACE INTO settings (key, value) VALUES ('red_letter_on', ?)",
     [on ? '1' : '0']
+  )
+}
+
+export async function getUiLanguage(db: SQLiteDatabase): Promise<string | null> {
+  const row = await db.getFirstAsync<{ value: string }>(
+    "SELECT value FROM settings WHERE key = 'ui_language'"
+  )
+  return row?.value ?? null
+}
+
+export async function setUiLanguage(db: SQLiteDatabase, value: string): Promise<void> {
+  await db.runAsync(
+    "INSERT OR REPLACE INTO settings (key, value) VALUES ('ui_language', ?)",
+    [value]
   )
 }
 

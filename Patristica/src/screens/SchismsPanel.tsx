@@ -5,8 +5,17 @@ import {
 import { Ionicons } from '@expo/vector-icons'
 import { useTheme } from '../context/ThemeContext'
 import type { ThemeColors } from '../theme/themes'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 type SchismStatus = 'Ongoing' | 'Healed' | 'Partially Healed'
+
+// status stays the data value (badge colour, search); only the shown label is translated
+const STATUS_KEY: Record<SchismStatus, TKey> = {
+  Ongoing: 'history.schisms.status.ongoing',
+  Healed: 'history.schisms.status.healed',
+  'Partially Healed': 'history.schisms.status.partial',
+}
 
 interface Schism {
   yearNum: number
@@ -221,29 +230,29 @@ function SchismCard({ schism, colors, s, onCreedPress, onHeresyPress, onCouncilP
 
       <View style={s.meta}>
         <View style={[s.badge, { backgroundColor: badge.bg }]}>
-          <Text style={[s.badgeText, { color: badge.text }]}>{schism.status}</Text>
+          <Text style={[s.badgeText, { color: badge.text }]}>{t(STATUS_KEY[schism.status])}</Text>
         </View>
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Parties</Text>
+        <Text style={s.infoLabel}>{t('history.schisms.parties')}</Text>
         {renderWithLinks(schism.parties, s.infoText, colors.accent, onCreedPress, onHeresyPress, onCouncilPress)}
       </View>
 
       <View style={s.infoBox}>
-        <Text style={s.infoLabel}>Cause</Text>
+        <Text style={s.infoLabel}>{t('history.schisms.cause')}</Text>
         {renderWithLinks(schism.cause, s.infoText, colors.accent, onCreedPress, onHeresyPress, onCouncilPress)}
       </View>
 
       {expanded && (
         <>
           <View style={s.infoBox}>
-            <Text style={s.infoLabel}>Outcome</Text>
+            <Text style={s.infoLabel}>{t('history.schisms.outcome')}</Text>
             {renderWithLinks(schism.outcome, s.infoText, colors.accent, onCreedPress, onHeresyPress, onCouncilPress)}
           </View>
           {!!schism.notes && (
             <View style={s.infoBox}>
-              <Text style={s.infoLabel}>Notes</Text>
+              <Text style={s.infoLabel}>{t('history.schisms.notes')}</Text>
               {renderWithLinks(schism.notes, s.infoText, colors.accent, onCreedPress, onHeresyPress, onCouncilPress)}
             </View>
           )}
@@ -252,7 +261,7 @@ function SchismCard({ schism, colors, s, onCreedPress, onHeresyPress, onCouncilP
 
       <TouchableOpacity style={s.expandBtn} onPress={() => setExpanded(e => !e)} activeOpacity={0.7}>
         <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.accent} />
-        <Text style={s.expandLabel}>{expanded ? 'Show less' : 'Outcome & notes'}</Text>
+        <Text style={s.expandLabel}>{expanded ? t('history.schisms.showLess') : t('history.schisms.outcomeNotes')}</Text>
       </TouchableOpacity>
     </View>
   )
@@ -284,7 +293,7 @@ export default function SchismsPanel({ onCreedPress, onHeresyPress, onCouncilPre
         <Ionicons name="search" size={16} color={colors.textMuted} style={s.searchIcon} />
         <TextInput
           style={s.searchInput}
-          placeholder="Filter schisms…"
+          placeholder={t('history.schisms.filter')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -316,7 +325,7 @@ export default function SchismsPanel({ onCreedPress, onHeresyPress, onCouncilPre
         )}
         ListEmptyComponent={
           <View style={s.empty}>
-            <Text style={s.emptyText}>No schisms match "{query}"</Text>
+            <Text style={s.emptyText}>{t('history.schisms.noMatch', { query })}</Text>
           </View>
         }
       />

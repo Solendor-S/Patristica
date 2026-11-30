@@ -29,6 +29,9 @@ published under a Creative Commons licence.
 | Persian Old Version (1895) | Public domain | eBible.org |
 | Biblica® Open Persian Contemporary Bible 2022 | **CC BY-SA 4.0**. © 1995, 2005, 2018, 2022 Biblica, Inc. "Biblica" is a trademark of Biblica, Inc., used with permission. Shipped unmodified. If you modify it, remove the Biblica trademark and mark your changes | eBible.org, biblica.com, open.bible |
 | Китоби Муқаддас (Tajik Bible, Bachaev) 1992 | **CC BY-NC-ND 4.0**. © Institute for Bible Translation, Stockholm, 1992, 1999. Digitised by MissionAssist, corrected by the Bible Society of Tajikistan 2016. Text unaltered, verses renumbered from Synodal to English versification | ibtrussia.org/Tajik/bible |
+| Chinese Union Version (和合本, 1919), simplified and traditional | Public domain | eBible.org (cmn-cu89s, cmn-cu89t) |
+| 口語訳聖書 (Japanese Colloquial Bible), Japan Bible Society 1954/1955 | Public domain in Japan (term expired 1 Jan 2006). May still be under copyright in the United States | CrossWire SWORD module JapKougo (from bible.50webs.org); 18 missing chapters from ja.wikisource page history |
+| 개역한글판 (Korean Revised Version), Korean Bible Society 1961 | Public domain in Korea (term expired 2012). May still be under copyright in the United States | ko.wikisource.org |
 | Brenton's Septuagint (English and Greek) | Public domain | eBible.org |
 
 ## Original-language texts and tagging

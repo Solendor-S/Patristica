@@ -37,6 +37,9 @@ import EsvSetupModal from '../components/EsvSetupModal'
 import ChangelogModal from '../components/ChangelogModal'
 import type { SearchMode } from '../context/SearchOrderContext'
 import DateTimePicker from '@react-native-community/datetimepicker'
+import { t, tOpts } from '../i18n'
+import { useLanguage } from '../context/LanguageContext'
+import type { LanguageSetting } from '../i18n'
 
 // ── Shared components ─────────────────────────────────────
 
@@ -70,19 +73,21 @@ function SwitchRow({ icon, label, description, value, onToggle, colors, s }: {
 
 // ── Appearance section ────────────────────────────────────
 
-const THEME_OPTIONS: { key: ThemeKey; label: string; description: string }[] = [
-  { key: 'dark',         label: 'Dark',         description: 'Easy on the eyes at night' },
-  { key: 'light',        label: 'Light',        description: 'Clean and bright'          },
-  { key: 'highContrast', label: 'High Contrast', description: 'Maximum legibility'       },
+// Option lists are functions so t() runs at render, in the current language.
+const themeOptions = (): { key: ThemeKey; label: string; description: string }[] => [
+  { key: 'dark',         label: t('settings.theme.dark'),         description: t('settings.theme.dark.desc') },
+  { key: 'light',        label: t('settings.theme.light'),        description: t('settings.theme.light.desc') },
+  { key: 'highContrast', label: t('settings.theme.highContrast'), description: t('settings.theme.highContrast.desc') },
 ]
 
 function AppearanceSection() {
   const { colors, themeKey, setTheme } = useTheme()
   const s = useMemo(() => makeStyles(colors), [colors])
+  const THEME_OPTIONS = themeOptions()
 
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Appearance</Text>
+      <Text style={s.sectionTitle}>{t('settings.appearance')}</Text>
       <View style={s.card}>
         {THEME_OPTIONS.map((opt, i) => {
           const selected = themeKey === opt.key
@@ -190,15 +195,51 @@ function PickerRow({
 
 // ── Reminders section ─────────────────────────────────────
 
-const NOTIF_STYLE_OPTIONS: PickerOption[] = [
-  { key: 'verse',    label: 'Verse of the day', description: 'A different verse each morning' },
-  { key: 'continue', label: 'Continue reading',  description: 'Nudge to pick up where you left off' },
+const notifStyleOptions = (): PickerOption[] => [
+  { key: 'verse',    label: t('settings.reminder.verse'),    description: t('settings.reminder.verse.desc') },
+  { key: 'continue', label: t('settings.reminder.continue'), description: t('settings.reminder.continue.desc') },
 ]
 
 function formatTime(hour: number, minute: number): string {
-  const ampm = hour < 12 ? 'AM' : 'PM'
+  const ampm = hour < 12 ? t('common.am') : t('common.pm')
   const h12 = hour % 12 === 0 ? 12 : hour % 12
-  return `${h12}:${String(minute).padStart(2, '0')} ${ampm}`
+  return t('common.time', { h: h12, m: String(minute).padStart(2, '0'), ampm })
+}
+
+// ── Language section ──────────────────────────────────────
+
+function LanguageSection() {
+  const { colors } = useTheme()
+  const s = useMemo(() => makeStyles(colors), [colors])
+  const { language, lang, setLanguage } = useLanguage()
+  const [expanded, setExpanded] = useState(false)
+  // Each language is named in itself, so it can be found whatever the UI language is.
+  const options: PickerOption[] = [
+    { key: 'system', label: t('settings.language.system'), description: t('settings.language.system.desc') },
+    { key: 'en',     label: 'English',                      description: t('settings.language.en.desc') },
+    { key: 'ja',     label: '日本語',                        description: t('settings.language.ja.desc') },
+  ]
+
+  return (
+    <View style={s.section}>
+      {/* Keep "Language" in English too, so anyone who can't read the UI language can find the way back. */}
+      <Text style={s.sectionTitle}>{t('settings.language')}{lang !== 'en' ? ' · Language' : ''}</Text>
+      <View style={s.card}>
+        <PickerRow
+          icon="language-outline"
+          rowLabel={t('settings.language')}
+          valueLabel={options.find(o => o.key === language)!.label}
+          expanded={expanded}
+          onToggle={() => setExpanded(v => !v)}
+          options={options}
+          selectedKey={language}
+          onSelect={key => { setExpanded(false); setLanguage(key as LanguageSetting) }}
+          s={s}
+          colors={colors}
+        />
+      </View>
+    </View>
+  )
 }
 
 function RemindersSection() {
@@ -211,15 +252,16 @@ function RemindersSection() {
   const pickerDate = useMemo(() => {
     const d = new Date(); d.setHours(hour, minute, 0, 0); return d
   }, [hour, minute])
+  const NOTIF_STYLE_OPTIONS = notifStyleOptions()
 
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Reminders</Text>
+      <Text style={s.sectionTitle}>{t('settings.reminders')}</Text>
       <View style={s.card}>
         <SwitchRow
           icon="notifications-outline"
-          label="Daily reading reminder"
-          description="A gentle daily notification to keep your study a habit"
+          label={t('settings.reminder.daily')}
+          description={t('settings.reminder.daily.desc')}
           value={enabled}
           onToggle={() => { setEnabled(!enabled).catch(() => {}) }}
           colors={colors}
@@ -231,7 +273,7 @@ function RemindersSection() {
             <View style={s.separator} />
             <PickerRow
               icon="chatbox-ellipses-outline"
-              rowLabel="Reminder type"
+              rowLabel={t('settings.reminder.type')}
               valueLabel={NOTIF_STYLE_OPTIONS.find(o => o.key === style)!.label}
               expanded={styleExpanded}
               onToggle={() => setStyleExpanded(v => !v)}
@@ -247,7 +289,7 @@ function RemindersSection() {
               <View style={s.iconWrap}>
                 <Ionicons name="time-outline" size={18} color={colors.accent} />
               </View>
-              <Text style={s.rowLabel}>Reminder time</Text>
+              <Text style={s.rowLabel}>{t('settings.reminder.time')}</Text>
               <View style={s.navRight}>
                 <Text style={s.navValue}>{formatTime(hour, minute)}</Text>
                 <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
@@ -293,15 +335,23 @@ function ReadingSection() {
   const toggle = (row: ExpandedRow) =>
     setExpanded(prev => (prev === row ? null : row))
 
+  const lineSpacingOpts = tOpts('lineSpacing', LINE_SPACING_OPTIONS)
+  const fontFamilyOpts  = tOpts('font', FONT_FAMILY_OPTIONS)
+  const fontScopeOpts   = tOpts('fontScope', FONT_SCOPE_OPTIONS)
+  const navDepthOpts    = tOpts('navDepth', NAV_DEPTH_OPTIONS)
+  const canonOpts       = tOpts('canon', CANON_OPTIONS)
+  const deuteroOpts     = tOpts('deutero', DEUTERO_TEXT_OPTIONS)
+  const startupOpts     = tOpts('startup', STARTUP_MODE_OPTIONS)
+
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Reading</Text>
+      <Text style={s.sectionTitle}>{t('settings.reading')}</Text>
       <View style={s.card}>
 
         <SwitchRow
           icon="book-outline"
-          label="Reading Mode"
-          description="Show the chapter as continuous prose with paragraph breaks — no verse selection"
+          label={t('settings.readingMode')}
+          description={t('settings.readingMode.desc')}
           value={readingMode}
           onToggle={toggleReadingMode}
           colors={colors}
@@ -312,8 +362,8 @@ function ReadingSection() {
 
         <SwitchRow
           icon="eye-outline"
-          label="Focus Mode"
-          description="Bold the first half of each word to guide the eye"
+          label={t('settings.focusMode')}
+          description={t('settings.focusMode.desc')}
           value={focusMode}
           onToggle={toggleFocusMode}
           colors={colors}
@@ -324,8 +374,8 @@ function ReadingSection() {
 
         <SwitchRow
           icon="expand-outline"
-          label="Space Saver"
-          description="Hide navigation bars when scrolling down, reveal on scroll up"
+          label={t('settings.spaceSaver')}
+          description={t('settings.spaceSaver.desc')}
           value={spaceSaverOn}
           onToggle={toggleSpaceSaver}
           colors={colors}
@@ -336,8 +386,8 @@ function ReadingSection() {
 
         <SwitchRow
           icon="text-outline"
-          label="OT Quotes in Caps"
-          description="Render Old Testament quotations in ALL CAPS within NT passages"
+          label={t('settings.otCaps')}
+          description={t('settings.otCaps.desc')}
           value={otQuoteCapsOn}
           onToggle={toggleOtQuoteCaps}
           colors={colors}
@@ -345,7 +395,7 @@ function ReadingSection() {
         />
         {otQuoteCapsOn && (
           <Text style={{ fontSize: 11, color: colors.textMuted, fontStyle: 'italic', marginHorizontal: 16, marginTop: -4, marginBottom: 10 }}>
-            ⚠ Work in progress — span accuracy varies by passage
+            {t('settings.otCaps.wip')}
           </Text>
         )}
 
@@ -353,8 +403,8 @@ function ReadingSection() {
 
         <SwitchRow
           icon="list-outline"
-          label="Cross-Refs in Biblical Order"
-          description="Sort cross-references Genesis → Revelation instead of relevance order"
+          label={t('settings.crossRefOrder')}
+          description={t('settings.crossRefOrder.desc')}
           value={crossRefBiblicalOrder}
           onToggle={toggleCrossRefBiblicalOrder}
           colors={colors}
@@ -367,18 +417,18 @@ function ReadingSection() {
           <View style={s.iconWrap}>
             <Ionicons name="text-outline" size={18} color={colors.accent} />
           </View>
-          <Text style={s.rowLabel}>Reset Font Size</Text>
+          <Text style={s.rowLabel}>{t('settings.resetFontSize')}</Text>
         </TouchableOpacity>
 
         <View style={s.separator} />
 
         <PickerRow
           icon="reorder-four-outline"
-          rowLabel="Line Spacing"
-          valueLabel={LINE_SPACING_OPTIONS.find(o => o.key === spacingKey)!.label}
+          rowLabel={t('settings.lineSpacing')}
+          valueLabel={lineSpacingOpts.find(o => o.key === spacingKey)!.label}
           expanded={expanded === 'lineSpacing'}
           onToggle={() => toggle('lineSpacing')}
-          options={LINE_SPACING_OPTIONS}
+          options={lineSpacingOpts}
           selectedKey={spacingKey}
           onSelect={key => { setSpacing(key as LineSpacingKey); setExpanded(null) }}
           s={s}
@@ -389,11 +439,11 @@ function ReadingSection() {
 
         <PickerRow
           icon="options-outline"
-          rowLabel="Font"
-          valueLabel={FONT_FAMILY_OPTIONS.find(o => o.key === familyKey)!.label}
+          rowLabel={t('settings.font')}
+          valueLabel={fontFamilyOpts.find(o => o.key === familyKey)!.label}
           expanded={expanded === 'fontFamily'}
           onToggle={() => toggle('fontFamily')}
-          options={FONT_FAMILY_OPTIONS}
+          options={fontFamilyOpts}
           selectedKey={familyKey}
           onSelect={key => { setFontFamily(key as FontFamilyKey); setExpanded(null) }}
           getOptionFontFamily={key => FAMILY_MAP[key as FontFamilyKey]}
@@ -405,11 +455,11 @@ function ReadingSection() {
 
         <PickerRow
           icon="albums-outline"
-          rowLabel="Font applies to"
-          valueLabel={FONT_SCOPE_OPTIONS.find(o => o.key === fontScope)!.label}
+          rowLabel={t('settings.fontScope')}
+          valueLabel={fontScopeOpts.find(o => o.key === fontScope)!.label}
           expanded={expanded === 'fontScope'}
           onToggle={() => toggle('fontScope')}
-          options={FONT_SCOPE_OPTIONS}
+          options={fontScopeOpts}
           selectedKey={fontScope}
           onSelect={key => { setFontScope(key as FontScopeKey); setExpanded(null) }}
           s={s}
@@ -420,12 +470,12 @@ function ReadingSection() {
 
         <PickerRow
           icon="book-outline"
-          rowLabel="Startup Translation"
-          valueLabel={startupTranslation === STARTUP_LAST_USED ? 'Same as left off' : startupTranslation}
+          rowLabel={t('settings.startupTranslation')}
+          valueLabel={startupTranslation === STARTUP_LAST_USED ? t('settings.startupTranslation.last') : startupTranslation}
           expanded={expanded === 'startupTranslation'}
           onToggle={() => toggle('startupTranslation')}
           options={[
-            { key: STARTUP_LAST_USED, label: 'Same as left off', description: 'Resume with the last translation you used' },
+            { key: STARTUP_LAST_USED, label: t('settings.startupTranslation.last'), description: t('settings.startupTranslation.last.desc') },
             ...TRANSLATIONS.map(t => ({ key: t.key, label: t.label, description: t.full })),
           ]}
           selectedKey={startupTranslation}
@@ -438,11 +488,11 @@ function ReadingSection() {
 
         <PickerRow
           icon="layers-outline"
-          rowLabel="Book Navigation"
-          valueLabel={NAV_DEPTH_OPTIONS.find(o => o.key === navDepth)!.label}
+          rowLabel={t('settings.bookNav')}
+          valueLabel={navDepthOpts.find(o => o.key === navDepth)!.label}
           expanded={expanded === 'navDepth'}
           onToggle={() => toggle('navDepth')}
-          options={NAV_DEPTH_OPTIONS}
+          options={navDepthOpts}
           selectedKey={navDepth}
           onSelect={key => { setNavDepth(key as NavDepthKey); setExpanded(null) }}
           s={s}
@@ -453,11 +503,11 @@ function ReadingSection() {
 
         <PickerRow
           icon="library-outline"
-          rowLabel="Canon"
-          valueLabel={CANON_OPTIONS.find(o => o.key === canon)!.label}
+          rowLabel={t('settings.canon')}
+          valueLabel={canonOpts.find(o => o.key === canon)!.label}
           expanded={expanded === 'canon'}
           onToggle={() => toggle('canon')}
-          options={CANON_OPTIONS}
+          options={canonOpts}
           selectedKey={canon}
           onSelect={key => { setCanon(key as CanonKey); setExpanded(null) }}
           s={s}
@@ -468,11 +518,11 @@ function ReadingSection() {
 
         <PickerRow
           icon="book-outline"
-          rowLabel="Deuterocanon Text"
+          rowLabel={t('settings.deuteroText')}
           valueLabel={deuteroText}
           expanded={expanded === 'deuteroText'}
           onToggle={() => toggle('deuteroText')}
-          options={DEUTERO_TEXT_OPTIONS}
+          options={deuteroOpts}
           selectedKey={deuteroText}
           onSelect={key => { setDeuteroText(key as DeuteroText); setExpanded(null) }}
           s={s}
@@ -483,11 +533,11 @@ function ReadingSection() {
 
         <PickerRow
           icon="bookmark-outline"
-          rowLabel="Startup position"
-          valueLabel={STARTUP_MODE_OPTIONS.find(o => o.key === startupMode)!.label}
+          rowLabel={t('settings.startupPosition')}
+          valueLabel={startupOpts.find(o => o.key === startupMode)!.label}
           expanded={expanded === 'startupMode'}
           onToggle={() => toggle('startupMode')}
-          options={STARTUP_MODE_OPTIONS}
+          options={startupOpts}
           selectedKey={startupMode}
           onSelect={key => { setStartupMode(key as StartupModeKey); setExpanded(null) }}
           s={s}
@@ -498,13 +548,13 @@ function ReadingSection() {
 
         <PickerRow
           icon="tablet-landscape-outline"
-          rowLabel="Tablet layout"
-          valueLabel={tabletLayout ? 'On' : 'Off'}
+          rowLabel={t('settings.tabletLayout')}
+          valueLabel={tabletLayout ? t('common.on') : t('common.off')}
           expanded={expanded === 'tabletLayout'}
           onToggle={() => toggle('tabletLayout')}
           options={[
-            { key: 'false', label: 'Off', description: 'Standard single-column layout' },
-            { key: 'true',  label: 'On',  description: 'Split-pane in landscape — reader left, study right' },
+            { key: 'false', label: t('common.off'), description: t('settings.tabletLayout.off.desc') },
+            { key: 'true',  label: t('common.on'),  description: t('settings.tabletLayout.on.desc') },
           ]}
           selectedKey={String(tabletLayout)}
           onSelect={key => { setTabletLayout(key === 'true'); setExpanded(null) }}
@@ -519,27 +569,11 @@ function ReadingSection() {
 
 // ── Search section ────────────────────────────────────────
 
-const SEARCH_MODE_OPTIONS: PickerOption[] = [
-  {
-    key: 'exact_words',
-    label: 'Exact Words (Default)',
-    description: "Match whole words only — 'am' won't return 'firmament'",
-  },
-  {
-    key: 'default',
-    label: 'Fuzzy',
-    description: 'Fuzzy matching with typo correction and relevance ranking',
-  },
-  {
-    key: 'exact_phrase',
-    label: 'Exact Phrase',
-    description: "Match consecutive words in order — 'in the beginning' finds that exact phrase",
-  },
-  {
-    key: 'exact_all_words',
-    label: 'Exact & All Words',
-    description: "All words must appear in the verse with exact word boundaries — 'measure of faith' only returns verses containing both 'measure' and 'faith'",
-  },
+const searchModeOptions = (): PickerOption[] => [
+  { key: 'exact_words',     label: t('settings.searchMode.exactWords'), description: t('settings.searchMode.exactWords.desc') },
+  { key: 'default',         label: t('settings.searchMode.fuzzy'),      description: t('settings.searchMode.fuzzy.desc') },
+  { key: 'exact_phrase',    label: t('settings.searchMode.phrase'),     description: t('settings.searchMode.phrase.desc') },
+  { key: 'exact_all_words', label: t('settings.searchMode.all'),        description: t('settings.searchMode.all.desc') },
 ]
 
 function SearchSection() {
@@ -549,16 +583,17 @@ function SearchSection() {
   const { biblicalOrder, toggleBiblicalOrder, searchMode, setSearchMode } = useSearchOrder()
   const [expanded, setExpanded] = useState<'searchMode' | null>(null)
 
-  const searchModeLabel = SEARCH_MODE_OPTIONS.find(o => o.key === searchMode)?.label ?? 'Default'
+  const SEARCH_MODE_OPTIONS = searchModeOptions()
+  const searchModeLabel = SEARCH_MODE_OPTIONS.find(o => o.key === searchMode)?.label ?? t('settings.searchMode.default')
 
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Search</Text>
+      <Text style={s.sectionTitle}>{t('settings.search')}</Text>
       <View style={s.card}>
         <SwitchRow
           icon="pricetag-outline"
-          label="Strong's in Search"
-          description="Tap H/G tags in KJV+ results to view definitions"
+          label={t('settings.strongs')}
+          description={t('settings.strongs.desc')}
           value={strongsInSearch}
           onToggle={toggleStrongsInSearch}
           colors={colors}
@@ -569,8 +604,8 @@ function SearchSection() {
 
         <SwitchRow
           icon="list-outline"
-          label="Biblical Book Order"
-          description="Sort results Genesis → Revelation instead of by relevance"
+          label={t('settings.biblicalOrder')}
+          description={t('settings.biblicalOrder.desc')}
           value={biblicalOrder}
           onToggle={toggleBiblicalOrder}
           colors={colors}
@@ -581,7 +616,7 @@ function SearchSection() {
 
         <PickerRow
           icon="search-outline"
-          rowLabel="Search Mode"
+          rowLabel={t('settings.searchMode')}
           valueLabel={searchModeLabel}
           expanded={expanded === 'searchMode'}
           onToggle={() => setExpanded(prev => prev === 'searchMode' ? null : 'searchMode')}
@@ -606,20 +641,20 @@ function EsvSection() {
 
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>ESV Bible</Text>
+      <Text style={s.sectionTitle}>{t('settings.esv')}</Text>
       <View style={s.card}>
         <TouchableOpacity style={s.row} activeOpacity={0.6} onPress={() => setSetupVisible(true)}>
           <View style={s.iconWrap}>
             <Ionicons name="key-outline" size={18} color={colors.accent} />
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={s.rowLabel}>{esvKey ? 'ESV API key' : ESV_PROXY_URL ? 'Use your own ESV key' : 'Set up the ESV'}</Text>
+            <Text style={s.rowLabel}>{esvKey ? t('settings.esv.key') : ESV_PROXY_URL ? t('settings.esv.ownKey') : t('settings.esv.setup')}</Text>
             <Text style={[s.themeDesc, { marginTop: 1 }]}>
               {esvKey
-                ? 'Key saved on this device — tap to change or remove'
+                ? t('settings.esv.key.desc')
                 : ESV_PROXY_URL
-                  ? 'Optional. The ESV already works without one'
-                  : 'Free key from Crossway, needed to read the ESV'}
+                  ? t('settings.esv.ownKey.desc')
+                  : t('settings.esv.setup.desc')}
             </Text>
           </View>
           <View style={s.navRight}>
@@ -651,12 +686,12 @@ function DataSection() {
 
   const handleReset = () => {
     Alert.alert(
-      'Reset All Settings',
-      'This will restore all appearance and reading settings to their defaults.',
+      t('settings.resetAll'),
+      t('settings.resetAll.confirm'),
       [
-        { text: 'Cancel', style: 'cancel' },
+        { text: t('common.cancel'), style: 'cancel' },
         {
-          text: 'Reset',
+          text: t('common.reset'),
           style: 'destructive',
           onPress: () => {
             setTheme('dark')
@@ -675,13 +710,13 @@ function DataSection() {
 
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Data</Text>
+      <Text style={s.sectionTitle}>{t('settings.data')}</Text>
       <View style={s.card}>
         <TouchableOpacity style={s.row} activeOpacity={0.6} onPress={handleReset}>
           <View style={[s.iconWrap, s.iconWrapDestructive]}>
             <Ionicons name="refresh-outline" size={18} color="#e57373" />
           </View>
-          <Text style={[s.rowLabel, s.rowLabelDestructive]}>Reset All Settings</Text>
+          <Text style={[s.rowLabel, s.rowLabelDestructive]}>{t('settings.resetAll')}</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -699,13 +734,13 @@ function AboutSection() {
 
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>About</Text>
+      <Text style={s.sectionTitle}>{t('settings.about')}</Text>
       <View style={s.card}>
         <View style={s.row}>
           <View style={s.iconWrap}>
             <Ionicons name="information-circle-outline" size={18} color={colors.accent} />
           </View>
-          <Text style={s.rowLabel}>Version</Text>
+          <Text style={s.rowLabel}>{t('settings.version')}</Text>
           <View style={s.navRight}>
             <Text style={s.navValue}>{version}</Text>
           </View>
@@ -721,7 +756,7 @@ function AboutSection() {
           <View style={s.iconWrap}>
             <Ionicons name="mail-outline" size={18} color={colors.accent} />
           </View>
-          <Text style={s.rowLabel}>Email</Text>
+          <Text style={s.rowLabel}>{t('settings.email')}</Text>
           <View style={s.navRight}>
             <Text style={s.navValue}>solendor.queries@gmail.com</Text>
           </View>
@@ -753,7 +788,7 @@ function AboutSection() {
           <View style={s.iconWrap}>
             <Ionicons name="time-outline" size={18} color={colors.accent} />
           </View>
-          <Text style={s.rowLabel}>Changelog</Text>
+          <Text style={s.rowLabel}>{t('settings.changelog')}</Text>
           <View style={s.navRight}>
             <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
           </View>
@@ -769,7 +804,7 @@ function AboutSection() {
           <View style={s.iconWrap}>
             <Ionicons name="ribbon-outline" size={18} color={colors.accent} />
           </View>
-          <Text style={s.rowLabel}>Credits</Text>
+          <Text style={s.rowLabel}>{t('settings.credits')}</Text>
           <View style={s.navRight}>
             <Ionicons name="chevron-forward" size={16} color={colors.textMuted} />
           </View>
@@ -809,6 +844,10 @@ const CREDITS: { title: string; body: string; url?: string }[] = [
     title: 'Tajik',
     body: 'Китоби Муқаддас (Holy Bible in Tajiki, Bachaev), © Institute for Bible Translation, Stockholm, 1992, 1999. Digitised by MissionAssist, corrected by the Bible Society of Tajikistan 2016. Licensed under Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 (CC BY-NC-ND 4.0); the text is shown unaltered, with verses renumbered to match the other translations.',
     url: 'https://ibtrussia.org/Tajik/bible',
+  },
+  {
+    title: 'Chinese, Japanese & Korean',
+    body: 'Chinese Union Version (和合本, 1919), simplified and traditional, public domain, via eBible.org.\n\n口語訳聖書 (Japan Bible Society, 1954/1955), public domain in Japan. Text from the CrossWire JapKougo module, with missing chapters from Wikisource.\n\n개역한글판 (Korean Bible Society, 1961), public domain in Korea, via Wikisource.',
   },
   {
     title: 'Greek New Testament',
@@ -870,7 +909,8 @@ function CreditsModal({ visible, onClose }: { visible: boolean; onClose: () => v
       <View style={s.creditsOverlay}>
         <View style={s.creditsSheet}>
           <View style={s.creditsHeader}>
-            <Text style={s.creditsTitle}>Credits & Attribution</Text>
+            {/* Credit bodies stay English on purpose: they are licence notices, quoted as required. */}
+            <Text style={s.creditsTitle}>{t('settings.credits.title')}</Text>
             <TouchableOpacity onPress={onClose} hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
               <Ionicons name="close" size={22} color={colors.textMuted} />
             </TouchableOpacity>
@@ -911,10 +951,11 @@ export default function SettingsScreen() {
   return (
     <View style={s.container}>
       <View style={s.header}>
-        <Text style={s.headerTitle}>Settings</Text>
+        <Text style={s.headerTitle}>{t('settings.title')}</Text>
       </View>
 
       <ScrollView contentContainerStyle={s.scroll} showsVerticalScrollIndicator={false}>
+        <LanguageSection />
         <AppearanceSection />
         <RemindersSection />
         <ReadingSection />

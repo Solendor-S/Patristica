@@ -99,6 +99,54 @@
       "version": 1
     },
     {
+      "slug": "kougo",
+      "name": "Japanese Colloquial Bible (口語訳)",
+      "description": "口語訳聖書 (Japan Bible Society, 1954/1955), public domain in Japan",
+      "type": "translation",
+      "translations": [
+        "KOUGO"
+      ],
+      "downloadUrl": "https://github.com/Solendor-S/Patristica/releases/download/packs-v1/kougo.db",
+      "sizeMB": 6.8,
+      "version": 1
+    },
+    {
+      "slug": "cuvs",
+      "name": "Chinese Union Version, Simplified (和合本)",
+      "description": "和合本 (1919), simplified script, public domain (eBible.org)",
+      "type": "translation",
+      "translations": [
+        "CUVS"
+      ],
+      "downloadUrl": "https://github.com/Solendor-S/Patristica/releases/download/packs-v1/cuvs.db",
+      "sizeMB": 4.6,
+      "version": 1
+    },
+    {
+      "slug": "cuvt",
+      "name": "Chinese Union Version, Traditional (和合本)",
+      "description": "和合本 (1919), traditional script, public domain (eBible.org)",
+      "type": "translation",
+      "translations": [
+        "CUVT"
+      ],
+      "downloadUrl": "https://github.com/Solendor-S/Patristica/releases/download/packs-v1/cuvt.db",
+      "sizeMB": 4.6,
+      "version": 1
+    },
+    {
+      "slug": "krv",
+      "name": "Korean Revised Version (개역한글)",
+      "description": "개역한글판 (Korean Bible Society, 1961), public domain in Korea",
+      "type": "translation",
+      "translations": [
+        "KRV"
+      ],
+      "downloadUrl": "https://github.com/Solendor-S/Patristica/releases/download/packs-v1/krv.db",
+      "sizeMB": 5.8,
+      "version": 1
+    },
+    {
       "slug": "webc",
       "name": "World English Bible Catholic",
       "description": "Modern public domain translation with the 73-book Catholic canon",

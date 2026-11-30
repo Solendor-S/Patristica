@@ -22,10 +22,12 @@ import AquinasPanel from './AquinasPanel'
 import ParallelsPanel from './ParallelsPanel'
 import { parallelsForVerse } from '../data/eusebianCanons'
 import EntryCard from '../components/EntryCard'
-import { BOOKS, EARLY_TEXT_MAP, kjvVerse } from '../data/books'
+import { BOOKS, EARLY_TEXT_MAP, kjvVerse, bookLabel } from '../data/books'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 import { useCrossRefOrder } from '../context/CrossRefOrderContext'
 import { stripUsfm } from '../data/redLetter'
-import { getHistoricalForVerse, HISTORICAL_SOURCES, CATEGORY_LABEL } from '../data/historicalData'
+import { getHistoricalForVerse, HISTORICAL_SOURCES } from '../data/historicalData'
 import type { HistoricalSource } from '../data/historicalData'
 import CouncilsPanel from './CouncilsPanel'
 import HeresiesPanel from './HeresiesPanel'
@@ -51,6 +53,17 @@ type NavProp = BottomTabNavigationProp<RootTabParamList, 'Study'>
 
 const TRADITIONS = ['All', 'Eastern', 'Western', 'Alexandrian', 'Syrian', 'North African'] as const
 
+// Display labels for tradition ids; the id itself is never translated
+const TRADITION_KEYS: Record<string, TKey> = {
+  'All': 'study.trad.All', 'Eastern': 'study.trad.Eastern', 'Western': 'study.trad.Western',
+  'Alexandrian': 'study.trad.Alexandrian', 'Syrian': 'study.trad.Syrian',
+  'North African': 'study.trad.North African', 'Other': 'study.trad.Other',
+}
+function tradLabel(name: string): string {
+  const k = TRADITION_KEYS[name]
+  return k ? t(k) : name
+}
+
 // Deduped + sorted base father list — computed once at module load, never changes
 const FATHER_BASE_LIST = (() => {
   const seen = new Set<string>()
@@ -73,12 +86,12 @@ function CrossRefCard({ item, onPress }: { item: CrossRef; onPress: () => void }
   return (
     <TouchableOpacity style={styles.card} onPress={onPress} activeOpacity={0.75}>
       <Text style={styles.crossRefLabel}>
-        {item.ref_book} {item.ref_chapter}:{item.ref_verse}
+        {t('ref.verse', { book: bookLabel(item.ref_book), chapter: item.ref_chapter, verse: item.ref_verse })}
       </Text>
       {!!item.text && <Text style={styles.crossRefText}>{stripUsfm(item.text).replace(/¶\s*/g, '').replace(/[{}]/g, '')}</Text>}
       <View style={styles.crossRefArrow}>
         <Ionicons name="arrow-forward" size={13} color={colors.accent} />
-        <Text style={styles.crossRefGo}>Go to verse</Text>
+        <Text style={styles.crossRefGo}>{t('study.goToVerse')}</Text>
       </View>
     </TouchableOpacity>
   )
@@ -114,7 +127,7 @@ function HistoricalCard({ entry }: { entry: HistoricalSource }) {
       <View style={hist.meta}>
         <View style={[hist.badge, { backgroundColor: CATEGORY_COLOR[entry.category] + '22' }]}>
           <Text style={[hist.badgeText, { color: CATEGORY_COLOR[entry.category] }]}>
-            {CATEGORY_LABEL[entry.category]}
+            {t(`study.cat.${entry.category}` as TKey)}
           </Text>
         </View>
         <Text style={hist.metaText}>{entry.date_desc}</Text>
@@ -123,12 +136,12 @@ function HistoricalCard({ entry }: { entry: HistoricalSource }) {
       <Text style={hist.body}>{body}</Text>
       {hasMore && (
         <TouchableOpacity onPress={() => setExpanded(e => !e)} style={styles.expandBtn} activeOpacity={0.7}>
-          <Text style={styles.expandLabel}>{expanded ? 'Show less' : 'Show more'}</Text>
+          <Text style={styles.expandLabel}>{expanded ? t('study.showLess') : t('study.showMore')}</Text>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.accent} />
         </TouchableOpacity>
       )}
       <View style={hist.significance}>
-        <Text style={hist.significanceLabel}>Significance</Text>
+        <Text style={hist.significanceLabel}>{t('study.significance')}</Text>
         <Text style={hist.significanceText}>{entry.significance}</Text>
       </View>
       <Text style={hist.citation}>{entry.citation}</Text>
@@ -154,21 +167,21 @@ function JosephusCard({ entry }: { entry: JosephusEntry }) {
       </View>
       <View style={hist.meta}>
         <View style={[hist.badge, { backgroundColor: CATEGORY_COLOR.ancient_author + '22' }]}>
-          <Text style={[hist.badgeText, { color: CATEGORY_COLOR.ancient_author }]}>Ancient Author</Text>
+          <Text style={[hist.badgeText, { color: CATEGORY_COLOR.ancient_author }]}>{t('study.cat.ancient_author')}</Text>
         </View>
-        <Text style={hist.metaText}>c. 37–100 AD</Text>
-        <Text style={hist.metaText}>· Rome / Judaea</Text>
+        <Text style={hist.metaText}>{t('study.josephus.dates')}</Text>
+        <Text style={hist.metaText}>{t('study.josephus.place')}</Text>
       </View>
       {!!entry.note && (
         <View style={hist.significance}>
-          <Text style={hist.significanceLabel}>Context</Text>
+          <Text style={hist.significanceLabel}>{t('study.context')}</Text>
           <Text style={hist.significanceText}>{entry.note}</Text>
         </View>
       )}
       <Text style={hist.body}>{body}</Text>
       {hasMore && (
         <TouchableOpacity onPress={() => setExpanded(e => !e)} style={styles.expandBtn} activeOpacity={0.7}>
-          <Text style={styles.expandLabel}>{expanded ? 'Show less' : 'Show more'}</Text>
+          <Text style={styles.expandLabel}>{expanded ? t('study.showLess') : t('study.showMore')}</Text>
           <Ionicons name={expanded ? 'chevron-up' : 'chevron-down'} size={14} color={colors.accent} />
         </TouchableOpacity>
       )}
@@ -211,7 +224,7 @@ function VariantCard({ variant }: { variant: TextualVariant }) {
         <View style={vari.readings}>
           {!!(variant.main_english || variant.main_hebrew) && (
             <View style={vari.readingRow}>
-              <Text style={vari.readingLabel}>Standard</Text>
+              <Text style={vari.readingLabel}>{t('study.standard')}</Text>
               <View style={vari.readingTexts}>
                 {isOT && !!variant.main_hebrew && (
                   <Text style={vari.hebrew}>{variant.main_hebrew}</Text>
@@ -224,7 +237,7 @@ function VariantCard({ variant }: { variant: TextualVariant }) {
           )}
           {!!(variant.variant_english || variant.variant_hebrew) && (
             <View style={[vari.readingRow, vari.readingRowAlt]}>
-              <Text style={[vari.readingLabel, vari.readingLabelAlt]}>Variant</Text>
+              <Text style={[vari.readingLabel, vari.readingLabelAlt]}>{t('study.variant')}</Text>
               <View style={vari.readingTexts}>
                 {isOT && !!variant.variant_hebrew && (
                   <Text style={vari.hebrew}>{variant.variant_hebrew}</Text>
@@ -255,7 +268,7 @@ function VariantsSection({ variants }: { variants: TextualVariant[] }) {
         activeOpacity={0.7}
       >
         <Ionicons name={open ? 'chevron-down' : 'chevron-forward'} size={14} color={colors.textMuted} />
-        <Text style={vari.sectionTitle}>Textual Variants</Text>
+        <Text style={vari.sectionTitle}>{t('study.variants')}</Text>
         <View style={vari.sectionBadge}>
           <Text style={vari.sectionBadgeText}>{variants.length}</Text>
         </View>
@@ -316,13 +329,13 @@ function HistoricalPanel({
           style={[hist.toggleBtn, mode === 'verse' && hist.toggleBtnActive]}
           onPress={() => onModeChange('verse')} activeOpacity={0.7}
         >
-          <Text style={[hist.toggleLabel, mode === 'verse' && hist.toggleLabelActive]}>Verse</Text>
+          <Text style={[hist.toggleLabel, mode === 'verse' && hist.toggleLabelActive]}>{t('study.verse')}</Text>
         </TouchableOpacity>
         <TouchableOpacity
           style={[hist.toggleBtn, mode === 'browse' && hist.toggleBtnActive]}
           onPress={() => onModeChange('browse')} activeOpacity={0.7}
         >
-          <Text style={[hist.toggleLabel, mode === 'browse' && hist.toggleLabelActive]}>Browse All</Text>
+          <Text style={[hist.toggleLabel, mode === 'browse' && hist.toggleLabelActive]}>{t('study.browseAll')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -330,16 +343,16 @@ function HistoricalPanel({
         !selected ? (
           <View style={styles.center}>
             <Ionicons name="earth-outline" size={52} color={colors.border} />
-            <Text style={styles.emptyTitle}>No verse selected</Text>
-            <Text style={styles.emptyText}>Select a verse to see historical sources</Text>
+            <Text style={styles.emptyTitle}>{t('study.noVerse')}</Text>
+            <Text style={styles.emptyText}>{t('study.hist.select')}</Text>
           </View>
         ) : loading ? (
           <View style={styles.center}><ActivityIndicator color={colors.accent} size="large" /></View>
         ) : josephus.length === 0 && historical.length === 0 && variants.length === 0 ? (
           <View style={styles.center}>
             <Ionicons name="earth-outline" size={52} color={colors.border} />
-            <Text style={styles.emptyTitle}>No historical sources</Text>
-            <Text style={styles.emptyText}>No external sources recorded for this verse</Text>
+            <Text style={styles.emptyTitle}>{t('study.hist.noneTitle')}</Text>
+            <Text style={styles.emptyText}>{t('study.hist.noneText')}</Text>
           </View>
         ) : (
           <ScrollView contentContainerStyle={[styles.list, { gap: 10 }]}>
@@ -352,21 +365,21 @@ function HistoricalPanel({
         <ScrollView contentContainerStyle={[styles.list, { gap: 0 }]}>
           <TouchableOpacity style={hist.sectionToggle} onPress={() => setOtOpen(o => !o)} activeOpacity={0.7}>
             <Ionicons name={otOpen ? 'chevron-down' : 'chevron-forward'} size={14} color={colors.textMuted} />
-            <Text style={hist.sectionHeader}>Old Testament</Text>
-            <Text style={hist.sectionCount}>{browseOT.length} sources</Text>
+            <Text style={hist.sectionHeader}>{t('study.ot')}</Text>
+            <Text style={hist.sectionCount}>{t('study.sources', { count: browseOT.length })}</Text>
           </TouchableOpacity>
           {otOpen && browseOT.map(e => <HistoricalCard key={e.source_key} entry={e} />)}
 
           <TouchableOpacity style={[hist.sectionToggle, { marginTop: 12 }]} onPress={() => setNtOpen(o => !o)} activeOpacity={0.7}>
             <Ionicons name={ntOpen ? 'chevron-down' : 'chevron-forward'} size={14} color={colors.textMuted} />
-            <Text style={hist.sectionHeader}>New Testament</Text>
-            <Text style={hist.sectionCount}>{browseNT.length} sources + Josephus</Text>
+            <Text style={hist.sectionHeader}>{t('study.nt')}</Text>
+            <Text style={hist.sectionCount}>{t('study.sourcesJosephus', { count: browseNT.length })}</Text>
           </TouchableOpacity>
           {ntOpen && browseNT.map(e => <HistoricalCard key={e.source_key} entry={e} />)}
           {ntOpen && (
             <View style={hist.josephusNote}>
               <Text style={hist.josephusNoteText}>
-                Flavius Josephus (c. 37–100 AD) references appear in Verse mode when you select a verse. His works — <Text style={{ fontStyle: 'italic' }}>Antiquities of the Jews</Text> and <Text style={{ fontStyle: 'italic' }}>The Jewish War</Text> — are the primary non-biblical source for the NT world.
+                {t('study.josephus.noteA')}<Text style={{ fontStyle: 'italic' }}>Antiquities of the Jews</Text>{t('study.josephus.noteB')}<Text style={{ fontStyle: 'italic' }}>The Jewish War</Text>{t('study.josephus.noteC')}
               </Text>
             </View>
           )}
@@ -553,7 +566,7 @@ export default function StudyScreen() {
   }, [selected?.book, selected?.chapter, studyVerse])
 
   const verseRef = selected
-    ? `${selected.book} ${selected.chapter}:${selected.verse}`
+    ? t('ref.verse', { book: bookLabel(selected.book), chapter: selected.chapter, verse: selected.verse })
     : null
 
   const goToVerse = useCallback((ref: CrossRef) => {
@@ -592,7 +605,7 @@ export default function StudyScreen() {
         const isActive = t === 'All' ? activeTradition === null : activeTradition === t
         return (
           <TouchableOpacity key={t} style={[styles.traditionChip, isActive && styles.traditionChipActive]} onPress={() => setActiveTradition(t === 'All' ? null : t)} activeOpacity={0.7}>
-            <Text style={[styles.traditionChipText, isActive && styles.traditionChipTextActive]}>{t}</Text>
+            <Text style={[styles.traditionChipText, isActive && styles.traditionChipTextActive]}>{tradLabel(t)}</Text>
           </TouchableOpacity>
         )
       })}
@@ -602,7 +615,7 @@ export default function StudyScreen() {
   // Exclusive: Hand-picked (New Advent citations, default) OR Legacy (HCF/e-Catena)
   const renderSourceChips = () => (
     <View style={[styles.chipRowContent, { flexDirection: 'row' }]}>
-      {([['fathers', 'Hand-picked'], ['legacy', 'Legacy']] as const).map(([key, label]) => (
+      {([['fathers', t('study.src.fathers')], ['legacy', t('study.src.legacy')]] as const).map(([key, label]) => (
         <TouchableOpacity
           key={key}
           style={[styles.traditionChip, verseSource === key && styles.traditionChipActive]}
@@ -623,10 +636,10 @@ export default function StudyScreen() {
     if (influencedBy.length === 0 && influenced.length === 0) return null
     return (
       <View style={styles.browseKeyWorks}>
-        <Text style={styles.browseKeyWorksLabel}>Influence network</Text>
+        <Text style={styles.browseKeyWorksLabel}>{t('study.influence')}</Text>
         {influencedBy.length > 0 && (
           <View style={styles.influenceRow}>
-            <Text style={styles.influenceDir}>Shaped by </Text>
+            <Text style={styles.influenceDir}>{t('study.shapedBy')}</Text>
             <View style={styles.influenceChips}>
               {influencedBy.map(link => (
                 <TouchableOpacity key={link.to} style={styles.influenceChip} onPress={() => openFather(link.to)} activeOpacity={0.7}>
@@ -638,7 +651,7 @@ export default function StudyScreen() {
         )}
         {influenced.length > 0 && (
           <View style={[styles.influenceRow, { marginTop: influencedBy.length > 0 ? 6 : 0 }]}>
-            <Text style={styles.influenceDir}>Shaped </Text>
+            <Text style={styles.influenceDir}>{t('study.shaped')}</Text>
             <View style={styles.influenceChips}>
               {influenced.map(link => (
                 <TouchableOpacity key={link.from} style={styles.influenceChip} onPress={() => openFather(link.from)} activeOpacity={0.7}>
@@ -661,13 +674,13 @@ export default function StudyScreen() {
         {keys.map(t => (
           <View key={t} style={styles.consensusItem}>
             <View style={[styles.consensusDot, { backgroundColor: TRADITION_COLORS[t] ?? '#94a3b8' }]} />
-            <Text style={styles.consensusLabel}>{t} <Text style={styles.consensusCount}>{consensusByTradition[t]}</Text></Text>
+            <Text style={styles.consensusLabel}>{tradLabel(t)} <Text style={styles.consensusCount}>{consensusByTradition[t]}</Text></Text>
           </View>
         ))}
         {otherCount > 0 && (
           <View style={styles.consensusItem}>
             <View style={[styles.consensusDot, { backgroundColor: '#94a3b8' }]} />
-            <Text style={styles.consensusLabel}>Other <Text style={styles.consensusCount}>{otherCount}</Text></Text>
+            <Text style={styles.consensusLabel}>{tradLabel('Other')} <Text style={styles.consensusCount}>{otherCount}</Text></Text>
           </View>
         )}
       </View>
@@ -700,7 +713,7 @@ export default function StudyScreen() {
       {/* Header */}
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <Text style={styles.title}>Study</Text>
+          <Text style={styles.title}>{t('study.title')}</Text>
           {verseRef && (
             <View style={styles.verseRefRow}>
               <TouchableOpacity
@@ -733,7 +746,7 @@ export default function StudyScreen() {
           )}
         </View>
         {!loading && count > 0 && (
-          <Text style={styles.entryCount}>{count} {count === 1 ? 'entry' : 'entries'}</Text>
+          <Text style={styles.entryCount}>{t(count === 1 ? 'study.entries.one' : 'study.entries.other', { count })}</Text>
         )}
       </View>
 
@@ -746,25 +759,25 @@ export default function StudyScreen() {
           contentContainerStyle={styles.tabBarContent}
         >
           {([
-            { key: 'guide',      label: 'Guide' },
-            { key: 'words',      label: 'Words' },
-            { key: 'syntax',     label: 'Clause' },
-            { key: 'people',     label: 'People' },
-            { key: 'overview',   label: 'Overview' },
-            { key: 'fathers',    label: 'Church Fathers', badge: filteredEntries.length || undefined },
-            { key: 'crossrefs',  label: 'Cross-Refs',    badge: crossRefs.length || undefined },
-            { key: 'parallels',  label: 'Parallels',     badge: parallelCount || undefined },
-            { key: 'aquinas',    label: 'Aquinas' },
-            { key: 'doctrine',   label: 'Doctrine' },
-            { key: 'historical', label: 'Historical' },
-            { key: 'councils',   label: 'Councils' },
-            { key: 'heresies',   label: 'Heresies' },
-            { key: 'schisms',    label: 'Schisms' },
-            { key: 'creeds',       label: 'Creeds' },
-            { key: 'persecution',  label: 'Persecution' },
-            { key: 'canon',        label: 'Canon' },
-            { key: 'timeline',     label: 'Timeline' },
-            { key: 'map',          label: 'Map' },
+            { key: 'guide',      label: t('study.tab.guide') },
+            { key: 'words',      label: t('study.tab.words') },
+            { key: 'syntax',     label: t('study.tab.syntax') },
+            { key: 'people',     label: t('study.tab.people') },
+            { key: 'overview',   label: t('study.tab.overview') },
+            { key: 'fathers',    label: t('study.tab.fathers'), badge: filteredEntries.length || undefined },
+            { key: 'crossrefs',  label: t('study.tab.crossrefs'),    badge: crossRefs.length || undefined },
+            { key: 'parallels',  label: t('study.tab.parallels'),     badge: parallelCount || undefined },
+            { key: 'aquinas',    label: t('study.tab.aquinas') },
+            { key: 'doctrine',   label: t('study.tab.doctrine') },
+            { key: 'historical', label: t('study.tab.historical') },
+            { key: 'councils',   label: t('study.tab.councils') },
+            { key: 'heresies',   label: t('study.tab.heresies') },
+            { key: 'schisms',    label: t('study.tab.schisms') },
+            { key: 'creeds',       label: t('study.tab.creeds') },
+            { key: 'persecution',  label: t('study.tab.persecution') },
+            { key: 'canon',        label: t('study.tab.canon') },
+            { key: 'timeline',     label: t('study.tab.timeline') },
+            { key: 'map',          label: t('study.tab.map') },
           ] as Array<{ key: StudyTab; label: string; badge?: number }>).map(tab => {
             const active = activeTab === tab.key
             return (
@@ -801,7 +814,7 @@ export default function StudyScreen() {
               : commentaryResults
             const searchHeader = (
               <>
-                {renderCommentarySearchBar('Search all commentaries…', true)}
+                {renderCommentarySearchBar(t('study.search.all'), true)}
                 {renderTraditionChips()}
               </>
             )
@@ -825,20 +838,16 @@ export default function StudyScreen() {
                             JSON — it needs the pack. Say so rather than "no results". */}
                         {!commentaryLoader.hasFathers ? (
                           <>
-                            <Text style={styles.emptyTitle}>Search needs the pack</Text>
-                            <Text style={styles.emptyText}>
-                              Searching across all commentary requires the Church Fathers
-                              Commentary pack (Library → Downloads). Reading commentary
-                              verse by verse works without it.
-                            </Text>
+                            <Text style={styles.emptyTitle}>{t('study.search.needsPackTitle')}</Text>
+                            <Text style={styles.emptyText}>{t('study.search.needsPackText')}</Text>
                           </>
                         ) : (
                           <>
-                            <Text style={styles.emptyTitle}>No results</Text>
+                            <Text style={styles.emptyTitle}>{t('study.noResults')}</Text>
                             <Text style={styles.emptyText}>
                               {activeTradition
-                                ? `No ${activeTradition} commentary matches "${commentaryInput}"`
-                                : `No commentary matches "${commentaryInput}"`}
+                                ? t('study.noMatch.tradition', { tradition: tradLabel(activeTradition), query: commentaryInput })
+                                : t('study.noMatch.all', { query: commentaryInput })}
                             </Text>
                           </>
                         )}
@@ -851,7 +860,7 @@ export default function StudyScreen() {
                         book={item.book}
                         chapter={item.chapter}
                         verse={item.verse}
-                        verseRef={`${item.book} ${item.chapter}:${item.verse}`}
+                        verseRef={t('ref.verse', { book: bookLabel(item.book), chapter: item.chapter, verse: item.verse })}
                       />
                     )}
                   />
@@ -866,10 +875,10 @@ export default function StudyScreen() {
               <View style={{ flex: 1 }}>
                 <View style={styles.modeToggle}>
                   <TouchableOpacity style={[styles.modeBtn]} onPress={() => { setFatherMode('verse'); setActiveTradition(null) }} activeOpacity={0.7}>
-                    <Text style={[styles.modeBtnText]}>This Verse</Text>
+                    <Text style={[styles.modeBtnText]}>{t('study.thisVerse')}</Text>
                   </TouchableOpacity>
                   <TouchableOpacity style={[styles.modeBtn, styles.modeBtnActive]} onPress={() => { setFatherMode('browse'); setActiveTradition(null) }} activeOpacity={0.7}>
-                    <Text style={[styles.modeBtnText, styles.modeBtnTextActive]}>Browse Fathers</Text>
+                    <Text style={[styles.modeBtnText, styles.modeBtnTextActive]}>{t('study.browseFathers')}</Text>
                   </TouchableOpacity>
                 </View>
                 <FlatList
@@ -881,7 +890,7 @@ export default function StudyScreen() {
                         <Ionicons name="search" size={15} color={colors.textMuted} style={{ marginRight: 6 }} />
                         <TextInput
                           style={styles.fatherSearchInput}
-                          placeholder="Search fathers…"
+                          placeholder={t('study.search.fathers')}
                           placeholderTextColor={colors.textMuted}
                           value={fatherQuery}
                           onChangeText={setFatherQuery}
@@ -899,7 +908,7 @@ export default function StudyScreen() {
                   }
                   ListEmptyComponent={
                     <View style={styles.center}>
-                      <Text style={styles.emptyText}>No fathers match "{fatherQuery}"</Text>
+                      <Text style={styles.emptyText}>{t('study.noFathers', { query: fatherQuery })}</Text>
                     </View>
                   }
                   contentContainerStyle={styles.list}
@@ -917,7 +926,7 @@ export default function StudyScreen() {
                       </View>
                       {!!info.tradition && (
                         <View style={styles.traditionBadge}>
-                          <Text style={styles.traditionText}>{info.tradition}</Text>
+                          <Text style={styles.traditionText}>{tradLabel(info.tradition)}</Text>
                         </View>
                       )}
                       <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
@@ -945,7 +954,7 @@ export default function StudyScreen() {
                     activeOpacity={0.7}
                   >
                     <Ionicons name="arrow-back" size={18} color={colors.accent} />
-                    {!!returnTab && <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '500' }}>{returnTab.charAt(0).toUpperCase() + returnTab.slice(1)}</Text>}
+                    {!!returnTab && <Text style={{ color: colors.accent, fontSize: 13, fontWeight: '500' }}>{t(`study.tab.${returnTab}` as TKey)}</Text>}
                   </TouchableOpacity>
                   <View style={{ flex: 1, marginLeft: 10 }}>
                     <Text style={styles.browseHeaderName}>{browseFather}</Text>
@@ -954,7 +963,7 @@ export default function StudyScreen() {
                 </View>
                 {!!info?.keyWorks && (
                   <View style={styles.browseKeyWorks}>
-                    <Text style={styles.browseKeyWorksLabel}>Key works</Text>
+                    <Text style={styles.browseKeyWorksLabel}>{t('study.keyWorks')}</Text>
                     <Text style={styles.browseKeyWorksText}>{info.keyWorks}</Text>
                   </View>
                 )}
@@ -965,10 +974,8 @@ export default function StudyScreen() {
                   <View style={styles.center}>
                     <Text style={styles.emptyText}>
                       {commentaryLoader.hasFathers
-                        ? `No commentary entries found for ${browseFather}`
-                        : `Browsing the whole corpus of a father requires the Church `
-                          + `Fathers Commentary pack (Library → Downloads). `
-                          + `Verse-by-verse commentary works without it.`}
+                        ? t('study.browse.none', { father: browseFather })
+                        : t('study.browse.needsPack')}
                     </Text>
                   </View>
                 ) : (
@@ -982,7 +989,7 @@ export default function StudyScreen() {
                         book={item.book}
                         chapter={item.chapter}
                         verse={item.verse}
-                        verseRef={`${item.book} ${item.chapter}:${item.verse}`}
+                        verseRef={t('ref.verse', { book: bookLabel(item.book), chapter: item.chapter, verse: item.verse })}
                       />
                     )}
                   />
@@ -996,17 +1003,17 @@ export default function StudyScreen() {
             <View style={{ flex: 1 }}>
               <View style={styles.modeToggle}>
                 <TouchableOpacity style={[styles.modeBtn, styles.modeBtnActive]} onPress={() => { setFatherMode('verse'); setActiveTradition(null) }} activeOpacity={0.7}>
-                  <Text style={[styles.modeBtnText, styles.modeBtnTextActive]}>This Verse</Text>
+                  <Text style={[styles.modeBtnText, styles.modeBtnTextActive]}>{t('study.thisVerse')}</Text>
                 </TouchableOpacity>
                 <TouchableOpacity style={[styles.modeBtn]} onPress={() => { setFatherMode('browse'); setActiveTradition(null) }} activeOpacity={0.7}>
-                  <Text style={[styles.modeBtnText]}>Browse Fathers</Text>
+                  <Text style={[styles.modeBtnText]}>{t('study.browseFathers')}</Text>
                 </TouchableOpacity>
               </View>
               {!selected ? (
                 <View style={styles.center}>
                   <Ionicons name="book-outline" size={52} color={colors.border} />
-                  <Text style={styles.emptyTitle}>No verse selected</Text>
-                  <Text style={styles.emptyText}>Tap a verse in the Bible tab to see Church Fathers commentary</Text>
+                  <Text style={styles.emptyTitle}>{t('study.noVerse')}</Text>
+                  <Text style={styles.emptyText}>{t('study.fathers.tap')}</Text>
                 </View>
               ) : entries.length === 0 ? (
                 <>
@@ -1018,19 +1025,14 @@ export default function StudyScreen() {
                         never "you haven't downloaded it". */}
                     {commentaryOffline ? (
                       <>
-                        <Text style={styles.emptyTitle}>Commentary unavailable offline</Text>
-                        <Text style={styles.emptyText}>
-                          Reconnect to read commentary for {verseRef}, or install the
-                          commentary packs from Library → Downloads to use it offline.
-                        </Text>
+                        <Text style={styles.emptyTitle}>{t('study.offline.title')}</Text>
+                        <Text style={styles.emptyText}>{t('study.offline.text', { ref: verseRef ?? '' })}</Text>
                       </>
                     ) : (
                       <>
-                        <Text style={styles.emptyTitle}>No commentary found</Text>
+                        <Text style={styles.emptyTitle}>{t('study.noCommentary.title')}</Text>
                         <Text style={styles.emptyText}>
-                          No {verseSource === 'fathers' ? 'hand-picked' : 'legacy'} commentary
-                          recorded for {verseRef} — try
-                          {verseSource === 'fathers' ? ' “Legacy”' : ' “Hand-picked”'}
+                          {t(verseSource === 'fathers' ? 'study.noCommentary.fathers' : 'study.noCommentary.legacy', { ref: verseRef ?? '' })}
                         </Text>
                       </>
                     )}
@@ -1042,12 +1044,11 @@ export default function StudyScreen() {
                     {renderSourceChips()}
                     {verseSource === 'legacy' && (
                       <Text style={styles.sourceNote}>
-                        Legacy collection (HCF and e-Catena) — a wider historical range,
-                        less tightly matched to each verse than the hand-picked set.
+                        {t('study.sourceNote')}
                       </Text>
                     )}
                     {renderConsensusBar()}
-                    {renderCommentarySearchBar('Search all commentaries…')}
+                    {renderCommentarySearchBar(t('study.search.all'))}
                     {renderTraditionChips()}
                   </>
                 )
@@ -1056,8 +1057,8 @@ export default function StudyScreen() {
                     {verseHeader}
                     <View style={styles.center}>
                       <Ionicons name="filter-outline" size={52} color={colors.border} />
-                      <Text style={styles.emptyTitle}>No {activeTradition} fathers</Text>
-                      <Text style={styles.emptyText}>No {activeTradition} commentary recorded for {verseRef}</Text>
+                      <Text style={styles.emptyTitle}>{t('study.noTradFathers', { tradition: tradLabel(activeTradition ?? '') })}</Text>
+                      <Text style={styles.emptyText}>{t('study.noTradCommentary', { tradition: tradLabel(activeTradition ?? ''), ref: verseRef ?? '' })}</Text>
                     </View>
                   </>
                 ) : (
@@ -1082,13 +1083,13 @@ export default function StudyScreen() {
           !selected ? (
             <View style={styles.center}>
               <Ionicons name="book-outline" size={52} color={colors.border} />
-              <Text style={styles.emptyTitle}>No verse selected</Text>
-              <Text style={styles.emptyText}>Tap a verse in the Bible tab to see cross-references</Text>
+              <Text style={styles.emptyTitle}>{t('study.noVerse')}</Text>
+              <Text style={styles.emptyText}>{t('study.crossrefs.tap')}</Text>
             </View>
           ) : (() => {
             const isEarlyBook = !!EARLY_TEXT_MAP[selected.book]
             const earlyCount  = isEarlyBook ? earlyTextRefs.length : earlyCitations.length
-            const earlyLabel  = isEarlyBook ? 'Scripture Refs' : 'Early Church'
+            const earlyLabel  = isEarlyBook ? t('study.scriptureRefs') : t('study.earlyChurch')
             return (
               <View style={{ flex: 1 }}>
                 {/* Segmented toggle */}
@@ -1098,7 +1099,7 @@ export default function StudyScreen() {
                     onPress={() => setCrossRefPanel('bible')} activeOpacity={0.7}
                   >
                     <Text style={[hist.toggleLabel, crossRefPanel === 'bible' && hist.toggleLabelActive]}>
-                      Cross-Refs{crossRefs.length > 0 ? ` (${crossRefs.length})` : ''}
+                      {t('study.tab.crossrefs')}{crossRefs.length > 0 ? ` (${crossRefs.length})` : ''}
                     </Text>
                   </TouchableOpacity>
                   <TouchableOpacity
@@ -1116,8 +1117,8 @@ export default function StudyScreen() {
                   crossRefs.length === 0 ? (
                     <View style={styles.center}>
                       <Ionicons name="git-branch-outline" size={52} color={colors.border} />
-                      <Text style={styles.emptyTitle}>No cross-references</Text>
-                      <Text style={styles.emptyText}>No cross-references recorded for {verseRef}</Text>
+                      <Text style={styles.emptyTitle}>{t('study.noCrossrefs')}</Text>
+                      <Text style={styles.emptyText}>{t('study.noCrossrefsFor', { ref: verseRef ?? '' })}</Text>
                     </View>
                   ) : (
                     <FlatList
@@ -1137,12 +1138,12 @@ export default function StudyScreen() {
                     <View style={styles.center}>
                       <Ionicons name="time-outline" size={52} color={colors.border} />
                       <Text style={styles.emptyTitle}>
-                        {isEarlyBook ? 'No scripture references' : 'Not cited in early texts'}
+                        {isEarlyBook ? t('study.early.noScriptureTitle') : t('study.early.notCitedTitle')}
                       </Text>
                       <Text style={styles.emptyText}>
                         {isEarlyBook
-                          ? 'No mapped scripture references for this chapter'
-                          : 'This verse is not cited in Didache, 1 Clement, or 2 Clement'}
+                          ? t('study.early.noScriptureText')
+                          : t('study.early.notCitedText')}
                       </Text>
                     </View>
                   ) : isEarlyBook ? (
@@ -1157,7 +1158,7 @@ export default function StudyScreen() {
                           activeOpacity={0.7}
                         >
                           <View style={styles.earlyCitationMain}>
-                            <Text style={styles.earlyCitationBook}>{r.ref_book}</Text>
+                            <Text style={styles.earlyCitationBook}>{bookLabel(r.ref_book)}</Text>
                             <Text style={styles.earlyCitationRef}> {r.ref_chapter}:{r.ref_verse}</Text>
                           </View>
                           <View style={[styles.earlyCitationBadge, r.ref_type === 'quote' && styles.earlyCitationBadgeQuote]}>
@@ -1186,8 +1187,8 @@ export default function StudyScreen() {
                           activeOpacity={0.7}
                         >
                           <View style={styles.earlyCitationMain}>
-                            <Text style={styles.earlyCitationBook}>{c.book}</Text>
-                            <Text style={styles.earlyCitationRef}> ch. {c.chapter}</Text>
+                            <Text style={styles.earlyCitationBook}>{bookLabel(c.book)}</Text>
+                            <Text style={styles.earlyCitationRef}>{t('study.chShort', { chapter: c.chapter })}</Text>
                           </View>
                           <View style={[styles.earlyCitationBadge, c.ref_type === 'quote' && styles.earlyCitationBadgeQuote]}>
                             <Text style={styles.earlyCitationBadgeText}>{c.ref_type}</Text>
@@ -1208,8 +1209,8 @@ export default function StudyScreen() {
           !selected ? (
             <View style={styles.center}>
               <Ionicons name="book-outline" size={52} color={colors.border} />
-              <Text style={styles.emptyTitle}>No verse selected</Text>
-              <Text style={styles.emptyText}>Tap a verse in the Bible tab to study its words</Text>
+              <Text style={styles.emptyTitle}>{t('study.noVerse')}</Text>
+              <Text style={styles.emptyText}>{t('study.words.tap')}</Text>
             </View>
           ) : (
             <WordStudyPanel selected={selected} />

@@ -35,6 +35,7 @@ import { SearchOrderProvider } from './src/context/SearchOrderContext'
 import { CrossRefOrderProvider } from './src/context/CrossRefOrderContext'
 import { NotificationProvider } from './src/context/NotificationContext'
 import { EsvKeyProvider } from './src/context/EsvKeyContext'
+import { LanguageProvider, useLanguage } from './src/context/LanguageContext'
 import { openPassage } from './src/navigation/navigationRef'
 import TutorialModal from './src/components/TutorialModal'
 import CommentaryUpgradeModal from './src/components/CommentaryUpgradeModal'
@@ -85,6 +86,13 @@ function AppShell() {
   )
 }
 
+// t() is a plain function, so a language change remounts the UI to re-render every label.
+// ponytail: this resets navigation to the start screen; fine for a setting changed this rarely.
+function LanguageKeyedShell() {
+  const { lang } = useLanguage()
+  return <AppShell key={lang} />
+}
+
 export default function App() {
   const [fontsLoaded] = useFonts(Ionicons.font)
 
@@ -100,6 +108,7 @@ export default function App() {
     <GestureHandlerRootView style={styles.root}>
       <SafeAreaProvider>
         <UserDbProvider>
+          <LanguageProvider>
           <ThemeProvider>
           <LineSpacingProvider>
           <FontSizeProvider>
@@ -126,7 +135,7 @@ export default function App() {
           <EsvKeyProvider>
           <OnboardingProvider>
             <DatabaseProvider>
-              <AppShell />
+              <LanguageKeyedShell />
             </DatabaseProvider>
           </OnboardingProvider>
           </EsvKeyProvider>
@@ -153,6 +162,7 @@ export default function App() {
           </FontSizeProvider>
           </LineSpacingProvider>
           </ThemeProvider>
+          </LanguageProvider>
         </UserDbProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

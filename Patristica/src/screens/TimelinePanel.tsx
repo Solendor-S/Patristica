@@ -10,6 +10,8 @@ import { HERESIES } from './HeresiesPanel'
 import { PERSECUTIONS } from './PersecutionPanel'
 import { FATHER_DATES } from '../data/fatherDates'
 import type { StudyTab } from './StudyScreen'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 
 // ── Types ─────────────────────────────────────────────────
 
@@ -23,15 +25,19 @@ interface TimelineEvent {
   title: string
   subtitle: string
   targetTab?: StudyTab
+  // raw parts so the label is built at render time in the current language
+  adYear?: string | number
+  emperor?: string
+  fatherDates?: string
 }
 
 // ── Category config ────────────────────────────────────────
 
-const CATEGORY_CONFIG: Record<EventCategory, { label: string; color: string; icon: string }> = {
-  council:     { label: 'Council',     color: '#c9a45a', icon: 'business-outline' },
-  heresy:      { label: 'Heresy',      color: '#c45a5a', icon: 'warning-outline' },
-  persecution: { label: 'Persecution', color: '#c47a40', icon: 'flame-outline' },
-  father:      { label: 'Father',      color: '#7a9fd4', icon: 'person-outline' },
+const CATEGORY_CONFIG: Record<EventCategory, { label: TKey; color: string; icon: string }> = {
+  council:     { label: 'history.timeline.council',     color: '#c9a45a', icon: 'business-outline' },
+  heresy:      { label: 'history.timeline.heresy',      color: '#c45a5a', icon: 'warning-outline' },
+  persecution: { label: 'history.timeline.persecution', color: '#c47a40', icon: 'flame-outline' },
+  father:      { label: 'history.timeline.father',      color: '#7a9fd4', icon: 'person-outline' },
 }
 
 const ALL_CATEGORIES: EventCategory[] = ['council', 'heresy', 'persecution', 'father']
@@ -47,6 +53,7 @@ function buildTimeline(): TimelineEvent[] {
       id: `council-${c.yearNum}-${c.name}`,
       yearNum: c.yearNum,
       yearLabel: `${c.year} AD`,
+      adYear: c.year,
       category: 'council',
       title: c.name,
       subtitle: c.decree.length > 90 ? c.decree.slice(0, 87) + '…' : c.decree,
@@ -75,6 +82,7 @@ function buildTimeline(): TimelineEvent[] {
       yearLabel: p.dateRange,
       category: 'persecution',
       title: `${p.emperor} Persecution`,
+      emperor: p.emperor,
       subtitle: p.significance.length > 90 ? p.significance.slice(0, 87) + '…' : p.significance,
       targetTab: 'persecution',
     })
@@ -95,6 +103,7 @@ function buildTimeline(): TimelineEvent[] {
       category: 'father',
       title: name,
       subtitle: `Church Father · ${info.dates}`,
+      fatherDates: info.dates,
       targetTab: 'fathers',
     })
   }
@@ -132,13 +141,13 @@ function EventRow({
       {/* Content */}
       <View style={[s.content, isLast && { paddingBottom: 4 }]}>
         <View style={s.contentTop}>
-          <Text style={[s.yearLabel, { color: config.color }]}>{event.yearLabel}</Text>
+          <Text style={[s.yearLabel, { color: config.color }]}>{event.adYear !== undefined ? t('history.timeline.yearAD', { year: event.adYear }) : event.yearLabel}</Text>
           {event.targetTab && (
             <Ionicons name="chevron-forward" size={12} color={colors.textMuted} />
           )}
         </View>
-        <Text style={s.title}>{event.title}</Text>
-        <Text style={s.subtitle} numberOfLines={2}>{event.subtitle}</Text>
+        <Text style={s.title}>{event.emperor !== undefined ? t('history.timeline.persecutionTitle', { emperor: event.emperor }) : event.title}</Text>
+        <Text style={s.subtitle} numberOfLines={2}>{event.fatherDates !== undefined ? t('history.timeline.fatherSubtitle', { dates: event.fatherDates }) : event.subtitle}</Text>
       </View>
     </TouchableOpacity>
   )
@@ -157,7 +166,7 @@ function FilterChip({
   const { colors } = useTheme()
   const config = category === 'all' ? null : CATEGORY_CONFIG[category]
   const color = config?.color ?? colors.accent
-  const label = config?.label ?? 'All'
+  const label = config ? t(config.label) : t('history.timeline.all')
 
   return (
     <TouchableOpacity
@@ -228,7 +237,7 @@ export default function TimelinePanel({ onNavigate }: TimelinePanelProps) {
       </View>
 
       {/* Legend summary */}
-      <Text style={s.countLabel}>{filtered.length} events · 30–500 AD</Text>
+      <Text style={s.countLabel}>{t('history.timeline.count', { count: filtered.length })}</Text>
 
       {/* Timeline list */}
       <FlatList
@@ -247,7 +256,7 @@ export default function TimelinePanel({ onNavigate }: TimelinePanelProps) {
         )}
         ListEmptyComponent={
           <View style={s.empty}>
-            <Text style={s.emptyText}>No events for selected categories</Text>
+            <Text style={s.emptyText}>{t('history.timeline.empty')}</Text>
           </View>
         }
       />

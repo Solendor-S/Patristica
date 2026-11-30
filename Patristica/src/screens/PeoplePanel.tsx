@@ -9,7 +9,9 @@ import { searchCommentary, normalizeStrongsNumber } from '../db/queries'
 import type { CommentaryEntryWithRef } from '../db/queries'
 import { usePeople, type EntityProfile, type EntitySummary } from '../lib/people'
 import { useVersePreview } from '../components/VersePreview'
-import { BOOKS, APOCRYPHA_BOOKS } from '../data/books'
+import { BOOKS, APOCRYPHA_BOOKS, bookLabel } from '../data/books'
+import { t } from '../i18n'
+import type { TKey } from '../i18n'
 import type { SelectedVerse } from '../types'
 
 export interface MapPin { id: number; name: string; lat: number; lng: number; brief?: string }
@@ -22,9 +24,9 @@ interface Props {
 }
 
 const KIND_ICON = { person: 'person-outline', place: 'location-outline', other: 'pricetag-outline' } as const
-const REL_LABEL: Record<string, string> = {
-  father: 'Father', mother: 'Mother', spouse: 'Spouse', sibling: 'Siblings', child: 'Children',
-  ancestor: 'Ancestors', descendant: 'Descendants', relative: 'Kinsmen ("brethren of the Lord")',
+const REL_LABEL: Record<string, TKey> = {
+  father: 'history.people.rel.father', mother: 'history.people.rel.mother', spouse: 'history.people.rel.spouse', sibling: 'history.people.rel.sibling', child: 'history.people.rel.child',
+  ancestor: 'history.people.rel.ancestor', descendant: 'history.people.rel.descendant', relative: 'history.people.rel.relative',
 }
 const BOOK_ORDER = new Map([...BOOKS, ...APOCRYPHA_BOOKS].map((b, i) => [b.name, i]))
 
@@ -106,8 +108,8 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
     if (loading || !profile) {
       return (
         <View style={s.center}>
-          {loading ? <ActivityIndicator color={colors.accent} /> : <Text style={s.muted}>Couldn't load this profile (offline?)</Text>}
-          {!loading && <TouchableOpacity onPress={back}><Text style={s.link}>Back</Text></TouchableOpacity>}
+          {loading ? <ActivityIndicator color={colors.accent} /> : <Text style={s.muted}>{t('history.people.loadError')}</Text>}
+          {!loading && <TouchableOpacity onPress={back}><Text style={s.link}>{t('history.people.back')}</Text></TouchableOpacity>}
         </View>
       )
     }
@@ -127,13 +129,13 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
         <ScrollView contentContainerStyle={s.profile}>
           <TouchableOpacity style={s.backRow} onPress={back} activeOpacity={0.7}>
             <Ionicons name="chevron-back" size={18} color={colors.accent} />
-            <Text style={s.link}>Back</Text>
+            <Text style={s.link}>{t('history.people.back')}</Text>
           </TouchableOpacity>
           <View style={s.titleRow}>
             <Ionicons name={KIND_ICON[p.kind]} size={22} color={colors.accent} />
             <Text style={s.title}>{p.name}</Text>
           </View>
-          {!!otherNames.length && <Text style={s.aka}>Also: {otherNames.join(', ')}</Text>}
+          {!!otherNames.length && <Text style={s.aka}>{t('history.people.also', { names: otherNames.join(', ') })}</Text>}
           {!!p.brief && <Text style={s.brief}>{p.brief}</Text>}
           {!!p.short && <Text style={s.body}>{p.short}</Text>}
 
@@ -151,13 +153,13 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
             <TouchableOpacity style={s.mapBtn} activeOpacity={0.7}
               onPress={() => onShowOnMap([{ id: p.id, name: p.name, lat: p.lat!, lng: p.lng!, brief: p.brief }])}>
               <Ionicons name="map-outline" size={16} color={colors.bgPrimary} />
-              <Text style={s.mapBtnText}>Show on map</Text>
+              <Text style={s.mapBtnText}>{t('history.people.showOnMap')}</Text>
             </TouchableOpacity>
           )}
 
           {rels.map(([rel, list]) => (
             <View key={rel} style={s.section}>
-              <Text style={s.sectionTitle}>{REL_LABEL[rel] ?? rel}</Text>
+              <Text style={s.sectionTitle}>{REL_LABEL[rel] ? t(REL_LABEL[rel]) : rel}</Text>
               <View style={s.chips}>
                 {list.map(r => (
                   <TouchableOpacity key={`${rel}-${r.id}`} style={s.chip} onPress={() => open(r.id)} activeOpacity={0.7}>
@@ -169,12 +171,12 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
           ))}
 
           <View style={s.section}>
-            <Text style={s.sectionTitle}>References ({p.refs.length})</Text>
+            <Text style={s.sectionTitle}>{t('history.people.references', { count: p.refs.length })}</Text>
             {byBook.map(([book, refs]) => {
               const showAll = expandedBook === book || refs.length <= 24
               return (
                 <View key={book} style={s.bookBlock}>
-                  <Text style={s.bookName}>{book} · {refs.length}</Text>
+                  <Text style={s.bookName}>{t('history.people.bookCount', { book: bookLabel(book), count: refs.length })}</Text>
                   <View style={s.chips}>
                     {(showAll ? refs : refs.slice(0, 24)).map(([c, v]) => (
                       <TouchableOpacity key={`${c}:${v}`} style={s.refChip} onPress={() => openPreview({ book, chapter: c, verse: v })}>
@@ -183,7 +185,7 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
                     ))}
                     {!showAll && (
                       <TouchableOpacity style={s.refChip} onPress={() => setExpandedBook(book)}>
-                        <Text style={[s.refText, { color: colors.accent }]}>+{refs.length - 24} more</Text>
+                        <Text style={[s.refText, { color: colors.accent }]}>{t('history.people.more', { count: refs.length - 24 })}</Text>
                       </TouchableOpacity>
                     )}
                   </View>
@@ -194,16 +196,16 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
 
           {!!fatherHits.length && (
             <View style={s.section}>
-              <Text style={s.sectionTitle}>The Fathers on {p.name}</Text>
+              <Text style={s.sectionTitle}>{t('history.people.fathersOn', { name: p.name })}</Text>
               {fatherHits.map(h => (
                 <TouchableOpacity key={h.id} style={s.quote} onPress={() => openPreview({ book: h.book, chapter: h.chapter, verse: h.verse })}>
-                  <Text style={s.quoteFather}>{h.father_name} · {h.book} {h.chapter}:{h.verse}</Text>
+                  <Text style={s.quoteFather}>{t('history.people.fatherRef', { father: h.father_name, ref: t('ref.verse', { book: bookLabel(h.book), chapter: h.chapter, verse: h.verse }) })}</Text>
                   <Text style={s.quoteText} numberOfLines={4}>{h.excerpt}</Text>
                 </TouchableOpacity>
               ))}
             </View>
           )}
-          <Text style={s.credit}>Names and references: STEPBible TIPNR (CC BY 4.0) · coordinates: OpenBible.info (CC BY 4.0)</Text>
+          <Text style={s.credit}>{t('history.people.credit')}</Text>
         </ScrollView>
         {preview}
       </View>
@@ -218,7 +220,7 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
         <Ionicons name="search" size={16} color={colors.textMuted} />
         <TextInput
           style={s.searchInput}
-          placeholder="Search people and places…"
+          placeholder={t('history.people.search')}
           placeholderTextColor={colors.textMuted}
           value={query}
           onChangeText={setQuery}
@@ -231,7 +233,7 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
       {showVerse ? (
         <ScrollView contentContainerStyle={{ paddingBottom: 24 }}>
           <View style={s.headerRow}>
-            <Text style={s.sectionTitle}>In {selected!.book} {selected!.chapter}:{selected!.verse}</Text>
+            <Text style={s.sectionTitle}>{t('history.people.inVerse', { ref: t('ref.verse', { book: bookLabel(selected!.book), chapter: selected!.chapter, verse: selected!.verse ?? '' }) })}</Text>
             {inVerse.some(e => e.kind === 'place') && (
               <TouchableOpacity onPress={() => {
                 people.forChapter(selected!.book, selected!.chapter).then(async list => {
@@ -241,12 +243,12 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
                   onShowOnMap(pins)
                 })
               }}>
-                <Text style={s.link}>Map this chapter</Text>
+                <Text style={s.link}>{t('history.people.mapChapter')}</Text>
               </TouchableOpacity>
             )}
           </View>
           {inVerse.length ? inVerse.map(row) : (
-            <Text style={[s.muted, { padding: 16 }]}>No named people or places in this verse. Search above to browse all {all ? all.length : ''} entries.</Text>
+            <Text style={[s.muted, { padding: 16 }]}>{t('history.people.noneInVerse', { count: all ? all.length : '' })}</Text>
           )}
         </ScrollView>
       ) : (
@@ -255,7 +257,7 @@ export default function PeoplePanel({ selected, onShowOnMap, openId }: Props) {
           keyExtractor={e => String(e.id)}
           renderItem={({ item }) => row(item)}
           initialNumToRender={30}
-          ListEmptyComponent={<View style={s.center}>{all ? <Text style={s.muted}>No matches</Text> : <ActivityIndicator color={colors.accent} />}</View>}
+          ListEmptyComponent={<View style={s.center}>{all ? <Text style={s.muted}>{t('history.people.noMatches')}</Text> : <ActivityIndicator color={colors.accent} />}</View>}
         />
       )}
     </View>

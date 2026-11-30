@@ -51,6 +51,11 @@ EDITIONS = {
     # CC BY-SA 4.0, Biblica trademark kept: ship it unmodified (markup removal only).
     "pesopcb": {"url": "https://eBible.org/Scriptures/pesopcb_usfm.zip", "translation": "OPCB",
                 "books": 66, "daniel": 12},
+    # Chinese Union Version (和合本, 1919), public domain. Simplified and Traditional scripts.
+    "cuvs":    {"url": "https://eBible.org/Scriptures/cmn-cu89s_usfm.zip", "translation": "CUVS",
+                "books": 66, "daniel": 12},
+    "cuvt":    {"url": "https://eBible.org/Scriptures/cmn-cu89t_usfm.zip", "translation": "CUVT",
+                "books": 66, "daniel": 12},
 }
 
 USFM_TO_BOOK = {
@@ -188,7 +193,7 @@ def main():
     if slug == "maccabees":
         return maccabees()
     edition = EDITIONS[slug]
-    zip_path, pack, json_dir = f"temp/{slug}_usfm.zip", f"temp/packs/{slug}.db", f"data/online/{slug}"
+    zip_path = f"temp/{slug}_usfm.zip"
     fetch_zip(edition["url"], zip_path)
 
     books, all_ranges = {}, []
@@ -204,11 +209,18 @@ def main():
             books[USFM_TO_BOOK[code]] = verses
             all_ranges += [f"{USFM_TO_BOOK[code]} {r}" for r in ranges]
 
+    save_edition(slug, edition["translation"], books, edition["books"], edition["daniel"], all_ranges)
+
+
+def save_edition(slug: str, translation: str, books: dict, n_books: int, daniel: int, all_ranges=()):
+    """Validate {book: {(chapter, verse): text}}, then write the pack and the per-chapter JSON.
+    Shared with import_cjk.py."""
+    pack, json_dir = f"temp/packs/{slug}.db", f"data/online/{slug}"
     # Fail loudly: a bad parse here silently mangles Scripture.
-    assert len(books) == edition["books"], f"expected {edition['books']} books, got {len(books)}"
+    assert len(books) == n_books, f"expected {n_books} books, got {len(books)}"
     with open(BOOKS_TS, encoding="utf-8") as f:
         expected = {n: int(c) for n, c in re.findall(r"name: '([^']+)',\s+chapters:\s*(\d+)", f.read())}
-    expected["Daniel"] = edition["daniel"]
+    expected["Daniel"] = daniel
     # Blank with no footnote to show: nothing to store.
     blank = [f"{b} {c}:{v}" for b, vs in books.items() for (c, v), t in vs.items() if not t]
     books = {b: {k: t for k, t in vs.items() if t} for b, vs in books.items()}
@@ -245,7 +257,7 @@ def main():
     """)
     db.executemany(
         "INSERT INTO bible_translations VALUES (?,?,?,?,?)",
-        [(edition["translation"], b, c, v, t) for b, vs in books.items() for (c, v), t in vs.items()],
+        [(translation, b, c, v, t) for b, vs in books.items() for (c, v), t in vs.items()],
     )
     db.commit()
     db.execute("VACUUM")

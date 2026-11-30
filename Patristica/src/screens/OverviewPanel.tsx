@@ -16,6 +16,8 @@ import type {
   BiblesummaryChapter, OverviewPericope, BiblehubPassage,
 } from '../db/queries'
 import type { SelectedVerse } from '../types'
+import { bookLabel } from '../data/books'
+import { t } from '../i18n'
 
 type Scope = 'verse' | 'chapter' | 'context'
 
@@ -56,7 +58,7 @@ function SourceSection({ name, children }: { name: string; children: React.React
       </View>
       {overflows && (
         <TouchableOpacity style={s.showMoreBtn} onPress={() => setExpanded(e => !e)} activeOpacity={0.7}>
-          <Text style={s.showMoreLabel}>{expanded ? 'Show less ↑' : 'Show more ↓'}</Text>
+          <Text style={s.showMoreLabel}>{expanded ? t('tools.ov.less') : t('tools.ov.more')}</Text>
         </TouchableOpacity>
       )}
       {name === 'bibleref' && (
@@ -136,13 +138,15 @@ export default function OverviewPanel({ selected }: Props) {
   if (!selected?.book) {
     return (
       <View style={s.empty}>
-        <Text style={s.emptyText}>Select a verse to see overview.</Text>
+        <Text style={s.emptyText}>{t('tools.ov.select')}</Text>
       </View>
     )
   }
 
   const loading = scope === 'chapter' ? loadingChapter : loadingVerse
-  const verseRef = `${selected.book} ${selected.chapter}${selected.verse ? `:${selected.verse}` : ''}`
+  const verseRef = selected.verse
+    ? t('ref.verse', { book: bookLabel(selected.book), chapter: selected.chapter, verse: selected.verse })
+    : t('ref.chapter', { book: bookLabel(selected.book), chapter: selected.chapter })
 
   return (
     <ScrollView style={s.container} contentContainerStyle={s.content} showsVerticalScrollIndicator={false}>
@@ -156,14 +160,14 @@ export default function OverviewPanel({ selected }: Props) {
             activeOpacity={0.7}
           >
             <Text style={[s.scopeLabel, scope === sc && s.scopeLabelActive]}>
-              {sc.charAt(0).toUpperCase() + sc.slice(1)}
+              {sc === 'verse' ? t('tools.ov.verse') : sc === 'chapter' ? t('tools.ov.chapter') : t('tools.ov.context')}
             </Text>
           </TouchableOpacity>
         ))}
       </View>
 
       <Text style={s.disclaimer}>
-        Overview content is sourced from third-party commentaries and may reflect particular theological perspectives. Treat as a fallible human resource, not authoritative scripture.
+        {t('tools.ov.disclaimer')}
       </Text>
 
       {loading && (
@@ -179,7 +183,7 @@ export default function OverviewPanel({ selected }: Props) {
           <SourceSection name="bibleref">
             {verseData?.note
               ? <Text style={s.bodyText}>{decode(verseData.note)}</Text>
-              : <Text style={s.emptyText}>{selected.verse ? 'No overview available for this verse.' : 'Select a verse.'}</Text>
+              : <Text style={s.emptyText}>{selected.verse ? t('tools.ov.noVerse') : t('tools.ov.selectShort')}</Text>
             }
           </SourceSection>
         </>
@@ -188,12 +192,12 @@ export default function OverviewPanel({ selected }: Props) {
       {/* Chapter scope */}
       {!loading && scope === 'chapter' && (
         <>
-          <Text style={s.heading}>{selected.book} {selected.chapter}</Text>
+          <Text style={s.heading}>{t('ref.chapter', { book: bookLabel(selected.book), chapter: selected.chapter })}</Text>
           {themes.length > 0 && (
             <View style={s.themeRow}>
-              {themes.map(t => (
-                <View key={t} style={s.themeChip}>
-                  <Text style={s.themeChipText}>{t}</Text>
+              {themes.map(th => (
+                <View key={th} style={s.themeChip}>
+                  <Text style={s.themeChipText}>{th}</Text>
                 </View>
               ))}
             </View>
@@ -201,7 +205,7 @@ export default function OverviewPanel({ selected }: Props) {
           <SourceSection name="bibleref">
             {chapterData?.summary
               ? <Text style={s.bodyText}>{decode(chapterData.summary)}</Text>
-              : <Text style={s.emptyText}>No chapter summary available.</Text>
+              : <Text style={s.emptyText}>{t('tools.ov.noChapter')}</Text>
             }
           </SourceSection>
           {!!biblehubData?.essay && (
@@ -226,10 +230,10 @@ export default function OverviewPanel({ selected }: Props) {
             {pericope ? (
               <>
                 <Text style={s.pericopeTitle}>
-                  {decode(pericope.title || `${selected.book} ${selected.chapter}:${pericope.verse_start}–${pericope.verse_end}`)}
+                  {decode(pericope.title || t('ref.range', { book: bookLabel(selected.book), chapter: selected.chapter, from: pericope.verse_start, to: pericope.verse_end }))}
                 </Text>
                 <Text style={s.pericopeRange}>
-                  {selected.book} {selected.chapter}:{pericope.verse_start}–{pericope.verse_end}
+                  {t('ref.range', { book: bookLabel(selected.book), chapter: selected.chapter, from: pericope.verse_start, to: pericope.verse_end })}
                 </Text>
                 {!!pericope.description && (
                   <Text style={s.bodyText}>{decode(pericope.description)}</Text>
@@ -237,7 +241,7 @@ export default function OverviewPanel({ selected }: Props) {
               </>
             ) : (
               <Text style={s.emptyText}>
-                {selected.verse ? 'No passage grouping found for this verse.' : 'Select a verse.'}
+                {selected.verse ? t('tools.ov.noGrouping') : t('tools.ov.selectShort')}
               </Text>
             )}
           </SourceSection>
@@ -245,7 +249,7 @@ export default function OverviewPanel({ selected }: Props) {
             <SourceSection name="biblehub">
               <Text style={s.pericopeTitle}>{decode(passage.heading)}</Text>
               <Text style={s.pericopeRange}>
-                {selected.book} {selected.chapter}:{passage.verse_start}–{passage.verse_end}
+                {t('ref.range', { book: bookLabel(selected.book), chapter: selected.chapter, from: passage.verse_start, to: passage.verse_end })}
               </Text>
               {!!passage.text && (
                 <Text style={s.bodyText}>{decode(passage.text)}</Text>

@@ -300,6 +300,28 @@ const SHORT_BOOK_NAMES: Record<string, string> = {
   'Against Heresies Book 5': 'Ag. Heresies 5',
 }
 
+// Localised display names, pushed in by src/i18n (this file stays import-free so the
+// node selfchecks can load it). Display only: the English name remains the key.
+let localNames: { full: Record<string, string>; short: Record<string, string> } | null = null
+
+export function setBookNameOverrides(names: typeof localNames) {
+  localNames = names
+}
+
+/** Localised full name, or undefined when the UI language has none for this book. */
+export function localBookName(name: string): string | undefined {
+  return localNames?.full[name]
+}
+
+/** Display name for a book in the UI language. */
+export function bookLabel(name: string): string {
+  return localNames?.full[name] ?? name
+}
+
 export function shortBookName(name: string): string {
+  if (localNames) {
+    const local = localNames.short[name] ?? localNames.full[name]
+    if (local) return local
+  }
   return SHORT_BOOK_NAMES[name] ?? name
 }
